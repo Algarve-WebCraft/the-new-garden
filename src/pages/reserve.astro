@@ -1,0 +1,248 @@
+---
+import { Image } from "astro:assets";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import lagosSign from "../assets/images/background/contact-bg-l.webp";
+
+const rules = [
+  "Reservations are only required between 6:00 PM and 9:30 PM unless for groups larger than 15 people",
+  "The kitchen is closed from 10 PM",
+  "Please arrive on time as tables are held for a maximum of 15 minutes",
+  "We do not accept reservations through Facebook or Instagram",
+];
+---
+
+<BaseLayout
+  pageTitle="Reserve | The Garden Bar and Grill"
+  pageDescription="Get in touch with us to make a reservation, ask a question, or plan your visit to our relaxed dining space."
+>
+  <section class="call-container" id="skip-link" aria-labelledby="reserve-heading">
+    <div class="wrapper call__inner-container">
+      <h1 id="reserve-heading" class="cmp-main-heading">
+        Reserve a table
+      </h1>
+      <p class="call__lead">To make a reservation please call:</p>
+      <a href="tel:+351913187142" class="call__number">
+        (+351)
+        <br class="call__break" /> 913 187 142
+      </a>
+      <p class="call__note">Calls will be answered from 12 PM</p>
+    </div>
+  </section>
+
+  <div class="wrapper visit-container">
+    <section class="rules-container" aria-labelledby="rules-heading" data-animate="slide-right">
+      <h2 id="rules-heading" class="rules__heading cmp-board">
+        Good to know
+      </h2>
+      <ul>
+        {rules.map((rule) => (
+          <li class="rules__plank-block cmp-board">
+            <svg class="rules__flower" viewBox="0 0 24 24" aria-hidden="true">
+              <g fill="#dca12b">
+                <circle cx="12" cy="5.5" r="4" />
+                <circle cx="18.2" cy="10" r="4" />
+                <circle cx="15.8" cy="17.3" r="4" />
+                <circle cx="8.2" cy="17.3" r="4" />
+                <circle cx="5.8" cy="10" r="4" />
+              </g>
+              <circle cx="12" cy="12" r="3.4" fill="#5ec4cc" />
+            </svg>
+            <span>{rule}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="find-us-container" aria-labelledby="find-us-heading">
+      <h2 id="find-us-heading" class="cmp-main-heading">
+        Find us here
+      </h2>
+      <div class="find-us__map-container" data-animate="fade-in">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3182.2458696107615!2d-8.672722099999998!3d37.099264399999996!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd1b31cfba04bd27%3A0xfb01021eb23c532e!2sRestaurante%20The%20Garden!5e0!3m2!1sen!2spt!4v1754870120293!5m2!1sen!2spt"
+          title="Map showing where The Garden is in Lagos"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <div class="find-us__print">
+        <Image
+          src={lagosSign}
+          alt="A hand-painted LAGOS sign on a wooden board"
+          widths={[400, 640]}
+          sizes="(width > 56rem) 15rem, 60vw"
+          format="webp"
+          loading="lazy"
+        />
+      </div>
+      <a
+        href="https://www.google.com/maps/search/?api=1&query=37.0992644,-8.6727221"
+        class="cmp-text-link"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Open in Google Maps
+      </a>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .call-container {
+    padding-block: clamp(2.5rem, 1rem + 5vw, 5rem) clamp(3rem, 2rem + 4vw, 6rem);
+
+    .call__inner-container {
+      container-type: inline-size;
+    }
+
+    .call__lead {
+      margin-top: 1rem;
+      font-size: var(--fs-20);
+    }
+
+    .call__number {
+      display: block;
+      margin-top: 0.5rem;
+      font-size: min(var(--fs-56), 16cqi);
+      font-weight: var(--fw-extrabold);
+      line-height: var(--lh-92);
+      letter-spacing: var(--ls-neg-015);
+      white-space: nowrap;
+      color: var(--theme-heading);
+      transition: color 0.25s ease;
+
+      @media (width > 30rem) {
+        font-size: min(var(--fs-72), 10cqi);
+      }
+
+      &:hover,
+      &:focus-visible {
+        color: var(--theme-link);
+      }
+    }
+
+    .call__break {
+      @media (width > 30rem) {
+        display: none;
+      }
+    }
+
+    .call__note {
+      margin-top: 1rem;
+      font-size: var(--fs-18);
+    }
+  }
+
+  .visit-container {
+    display: grid;
+    gap: 4rem;
+    padding-bottom: clamp(4rem, 2rem + 6vw, 8rem);
+
+    @media (width > 56rem) {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+      gap: clamp(3rem, 5vw, 6rem);
+    }
+  }
+
+  .rules-container {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-radius: 4px;
+    background-color: var(--clr-wood-20);
+    background-image: var(--texture-grain-v);
+    background-size: 160px 320px;
+    box-shadow: var(--box-shadow-20);
+
+    .rules__heading {
+      padding: 1rem 2.5rem;
+      font-size: var(--fs-28);
+      line-height: var(--lh-110);
+      text-align: center;
+    }
+
+    ul {
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .rules__plank-block {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+      padding: 1.1rem 2.25rem 1.2rem 2rem;
+      font-size: var(--fs-18);
+      font-weight: var(--fw-semibold);
+      line-height: var(--lh-150);
+      letter-spacing: 0;
+      text-transform: none;
+
+      &::before,
+      &::after {
+        top: 50%;
+      }
+    }
+
+    .rules__flower {
+      flex: none;
+      width: 1.5rem;
+      height: 1.5rem;
+      margin-top: 0.1rem;
+    }
+  }
+
+  .find-us-container {
+    display: grid;
+    justify-items: start;
+    gap: 1.5rem;
+
+    .find-us__map-container {
+      position: relative;
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      background-color: var(--clr-white-10);
+      background-image: var(--texture-plaster);
+      background-size: 240px 240px;
+      box-shadow:
+        inset 0 2px 6px rgb(0 0 0 / 0.18),
+        var(--box-shadow-10);
+
+      iframe {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        border: 0;
+        border-radius: 3px;
+        transition: filter 0.4s ease;
+      }
+    }
+
+    .find-us__print {
+      width: min(60vw, 15rem);
+      padding: 8px;
+      background-color: var(--clr-white-10);
+      box-shadow: var(--box-shadow-20);
+
+      @media (width > 56rem) {
+        position: relative;
+        z-index: 1;
+        margin: -5rem 0 0 -1.5rem;
+      }
+
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 3 / 2;
+        object-fit: cover;
+      }
+    }
+  }
+
+  :global(html.dark-mode) .find-us-container iframe {
+    filter: brightness(0.85) saturate(0.8);
+  }
+</style>

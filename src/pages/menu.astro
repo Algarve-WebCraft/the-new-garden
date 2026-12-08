@@ -1,0 +1,268 @@
+---
+import { Image, getImage } from "astro:assets";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import MenuBoard from "../components/MenuBoard.astro";
+import PhotoViewer from "../components/PhotoViewer.astro";
+import Tortoise from "../components/Tortoise.astro";
+import fishWallTall from "../assets/images/background/menu-bg-s.webp";
+import fishWallWide from "../assets/images/background/menu-bg-l.webp";
+import english1 from "../assets/images/menu/english-1.webp";
+import english2 from "../assets/images/menu/english-2.webp";
+import portuguese1 from "../assets/images/menu/portuguese-1.webp";
+import portuguese2 from "../assets/images/menu/portuguese-2.webp";
+import german1 from "../assets/images/menu/german-1.webp";
+import german2 from "../assets/images/menu/german-2.webp";
+import french1 from "../assets/images/menu/french-1.webp";
+import french2 from "../assets/images/menu/french-2.webp";
+import drinks1 from "../assets/images/menu/drinks-1.webp";
+import drinks2 from "../assets/images/menu/drinks-2.webp";
+import craftBeer from "../assets/images/menu/beer-wine-1.webp";
+import wine from "../assets/images/menu/beer-wine-2.webp";
+
+const fishWallTallImage = await getImage({ src: fishWallTall, format: "webp", width: 703 });
+
+const foodPages = (language, first, second) => [
+  { image: first, alt: `Food menu in ${language}, page 1 of 2` },
+  { image: second, alt: `Food menu in ${language}, page 2 of 2` },
+];
+
+const boards = [
+  {
+    id: "food",
+    title: "Food",
+    groups: [
+      { key: "en", label: "English", pages: foodPages("English", english1, english2) },
+      { key: "pt", label: "Português", pages: foodPages("Portuguese", portuguese1, portuguese2) },
+      { key: "de", label: "Deutsch", pages: foodPages("German", german1, german2) },
+      { key: "fr", label: "Français", pages: foodPages("French", french1, french2) },
+    ],
+  },
+  {
+    id: "drinks",
+    title: "Drinks",
+    groups: [
+      {
+        key: "drinks",
+        pages: [
+          { image: drinks1, alt: "Drinks menu, page 1 of 2" },
+          { image: drinks2, alt: "Drinks menu, page 2 of 2" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "wine-and-craft-beer",
+    title: "Wine and craft beer",
+    groups: [
+      {
+        key: "wine-and-craft-beer",
+        pages: [
+          { image: craftBeer, alt: "Craft beer list" },
+          { image: wine, alt: "Wine list" },
+        ],
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  pageTitle="Menu | The Garden Bar and Grill"
+  pageDescription="Browse our menu and explore a selection of our fresh dishes served in our relaxed outdoor setting."
+>
+  <section class="menu-intro-container" id="skip-link" aria-labelledby="menu-heading">
+    <div class="wrapper menu-intro__grid-container">
+      <div class="menu-intro__text-container">
+        <div class="menu-intro__heading-container">
+          <h1 id="menu-heading" class="cmp-hero-heading">
+            Menu
+          </h1>
+          <Tortoise />
+        </div>
+        <p>Open any page to read it full screen.</p>
+        <ul class="menu-intro__links">
+          {boards.map((board) => (
+            <li>
+              <a href={`#${board.id}`} class="cmp-text-link">
+                {board.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="menu-intro__photo-container">
+        <div class="menu-intro__niche">
+          <picture>
+            <source media="(width > 48rem)" srcset={fishWallTallImage.src} />
+            <Image
+              src={fishWallWide}
+              alt="A wall of painted tin fish above clay jugs and pots"
+              widths={[800, 1200]}
+              sizes="100vw"
+              format="webp"
+            />
+          </picture>
+        </div>
+        <span class="menu-intro__sill" aria-hidden="true"></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrapper menu-boards-container">
+    {boards.map((board) => (
+      <MenuBoard id={board.id} title={board.title} groups={board.groups} />
+    ))}
+  </div>
+
+  <PhotoViewer />
+</BaseLayout>
+
+<script>
+  import { openPhotoViewer } from "@scripts/photoViewer.js";
+
+  document.addEventListener("astro:page-load", () => {
+    const boards = document.querySelector(".menu-boards-container");
+    if (!boards || boards.dataset.initialized === "true") return;
+    boards.dataset.initialized = "true";
+
+    boards.addEventListener("click", (event) => {
+      const switchButton = event.target.closest(".menu-board__switch");
+      if (switchButton) {
+        const board = switchButton.closest(".menu-board-container");
+        board.querySelectorAll(".menu-board__switch").forEach((button) => {
+          button.setAttribute("aria-pressed", String(button === switchButton));
+        });
+        board.querySelectorAll(".menu-board__pages-container").forEach((group) => {
+          group.hidden = group.dataset.group !== switchButton.dataset.group;
+        });
+        return;
+      }
+
+      const page = event.target.closest(".menu-board__page");
+      if (!page) return;
+      const group = page.closest(".menu-board__pages-container");
+      openPhotoViewer(JSON.parse(group.dataset.pages), Number(page.dataset.index), page);
+    });
+  });
+</script>
+
+<style>
+  .menu-intro-container {
+    padding-block: clamp(2.5rem, 1rem + 5vw, 5rem) clamp(3rem, 2rem + 4vw, 6rem);
+    overflow-x: clip;
+
+    .menu-intro__grid-container {
+      display: grid;
+      gap: 2rem;
+      max-width: calc(72rem + 2rem);
+
+      @media (width > 48rem) {
+        grid-template-columns: repeat(12, 1fr);
+        column-gap: 1.5rem;
+        align-items: center;
+      }
+    }
+
+    .menu-intro__text-container {
+      display: grid;
+      gap: 1.5rem;
+
+      @media (width > 48rem) {
+        grid-column: 1 / 8;
+      }
+
+      p {
+        font-size: var(--fs-20);
+      }
+    }
+
+    .menu-intro__heading-container {
+      display: flex;
+      align-items: flex-end;
+      gap: 1rem;
+
+      .tortoise {
+        margin-bottom: 0.6rem;
+      }
+    }
+
+    .menu-intro__links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.75rem;
+      font-size: var(--fs-20);
+    }
+
+    .menu-intro__photo-container {
+      position: relative;
+      z-index: 1;
+      justify-self: center;
+      width: min(100%, 18rem);
+
+      @media (width > 48rem) {
+        grid-column: 9 / 13;
+        width: 100%;
+      }
+    }
+
+    .menu-intro__niche {
+      position: relative;
+      padding: 0.9rem 0.9rem 0;
+      border-radius: 16rem 16rem 2px 2px;
+      background-color: var(--clr-white-10);
+      background-image: var(--texture-plaster);
+      background-size: 240px 240px;
+      box-shadow:
+        inset 0 1.5px 0 rgb(255 255 255 / 0.8),
+        inset -4px -6px 12px rgb(0 0 0 / 0.08),
+        var(--box-shadow-20);
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0.9rem 0.9rem 0;
+        border-radius: 16rem 16rem 0 0;
+        box-shadow:
+          inset 16px 22px 26px -10px rgb(15 26 20 / 0.6),
+          inset 0 0 0 1px rgb(15 26 20 / 0.25);
+        pointer-events: none;
+      }
+
+      img {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+        border-radius: 16rem 16rem 0 0;
+
+        @media (width > 48rem) {
+          aspect-ratio: 3 / 5;
+        }
+      }
+    }
+
+    .menu-intro__sill {
+      display: block;
+      height: 0.9rem;
+      margin-inline: -0.75rem;
+      border-radius: 2px;
+      background-color: var(--clr-white-10);
+      background-image:
+        linear-gradient(180deg, rgb(255 255 255 / 0.9), transparent 30%, rgb(0 0 0 / 0.12)), var(--texture-plaster);
+      background-size:
+        100% 100%,
+        240px 240px;
+      box-shadow:
+        0 1px 0 rgb(0 0 0 / 0.12),
+        6px 12px 16px -6px var(--theme-shadow);
+    }
+  }
+
+  .menu-boards-container {
+    display: grid;
+    gap: clamp(4rem, 3rem + 4vw, 7rem);
+    max-width: calc(72rem + 2rem);
+    padding-bottom: clamp(4rem, 2rem + 6vw, 8rem);
+  }
+</style>

@@ -1,0 +1,205 @@
+---
+const legs = [
+  { x: 27, side: "far", pair: "b" },
+  { x: 53, side: "far", pair: "a" },
+  { x: 21, side: "near", pair: "a" },
+  { x: 59, side: "near", pair: "b" },
+];
+const leg = "M-4.5 0h9l1 12a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2z";
+---
+
+<div class="tortoise" aria-hidden="true">
+  <svg viewBox="0 0 84 48" width="84" height="48">
+    <g class="tortoise__legs">
+      {legs
+        .filter((item) => item.side === "far")
+        .map((item) => (
+          <g transform={`translate(${item.x} 29)`}>
+            <path class={`tortoise__leg tortoise__leg--far tortoise__leg--${item.pair}`} d={leg} />
+          </g>
+        ))}
+    </g>
+    <g class="tortoise__tail">
+      <path d="M16 29l-8 3 8 1z"></path>
+    </g>
+    <g class="tortoise__head">
+      <path d="M60 25c5-6 13-9 17-5 3 3 1 8-6 9.5l-8 1.5z"></path>
+      <circle cx="72.5" cy="21.5" r="1.3"></circle>
+    </g>
+    <g class="tortoise__body">
+      <path class="tortoise__shell" d="M13 32C13 16 25 6 40 6s27 10 27 26z"></path>
+      <path
+        class="tortoise__pattern"
+        d="M32 12l8-3.5 8 3.5 1 8-9 4.5-9-4.5zM22 22l8-1 1 10M58 22l-8-1-1 10M31 20l-8 2-6 9M49 20l8 2 6 9M40 24.5v7.5"
+      ></path>
+      <path class="tortoise__rim" d="M11 32h58"></path>
+    </g>
+    <g class="tortoise__legs">
+      {legs
+        .filter((item) => item.side === "near")
+        .map((item) => (
+          <g transform={`translate(${item.x} 29)`}>
+            <path class={`tortoise__leg tortoise__leg--${item.pair}`} d={leg} />
+          </g>
+        ))}
+    </g>
+  </svg>
+</div>
+
+<script>
+  const stepSpeed = 6;
+
+  document.addEventListener("astro:page-load", () => {
+    const tortoise = document.querySelector(".tortoise");
+    if (!tortoise) return;
+
+    const distance = Math.round(document.documentElement.clientWidth - tortoise.getBoundingClientRect().left + 10);
+    tortoise.style.setProperty("--walk-distance", `${distance}px`);
+    tortoise.style.setProperty("--walk-time", `${Math.round(distance / stepSpeed)}s`);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) tortoise.classList.add("is-walking");
+
+    if (tortoise.dataset.initialized === "true") return;
+    tortoise.dataset.initialized = "true";
+
+    tortoise.addEventListener("animationiteration", (event) => {
+      if (event.target === tortoise) tortoise.animate([{ opacity: 0 }, { opacity: 1 }], 1200);
+    });
+
+    tortoise.addEventListener("click", () => {
+      if (tortoise.classList.contains("is-hiding")) return;
+      tortoise.classList.add("is-hiding");
+      setTimeout(() => tortoise.classList.remove("is-hiding"), 3000);
+    });
+  });
+</script>
+
+<style>
+  .tortoise {
+    flex: none;
+    width: 84px;
+    cursor: pointer;
+
+    svg {
+      display: block;
+      overflow: visible;
+    }
+
+    path,
+    circle {
+      stroke: var(--clr-green-20);
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+    }
+
+    .tortoise__shell {
+      fill: var(--clr-green-40);
+    }
+
+    .tortoise__pattern {
+      fill: #3d6a4c;
+    }
+
+    .tortoise__rim {
+      fill: none;
+    }
+
+    .tortoise__leg,
+    .tortoise__tail path,
+    .tortoise__head path {
+      fill: #a8763f;
+    }
+
+    .tortoise__leg--far {
+      fill: #7e5530;
+    }
+
+    .tortoise__head circle {
+      fill: var(--clr-green-20);
+      stroke: none;
+    }
+
+    .tortoise__leg {
+      transform-box: fill-box;
+      transform-origin: 50% 0;
+    }
+
+    .tortoise__legs,
+    .tortoise__head,
+    .tortoise__tail {
+      transition: translate 0.4s ease;
+    }
+
+    &.is-walking {
+      animation: tortoiseWalk var(--walk-time, 150s) linear infinite;
+
+      .tortoise__leg {
+        animation: tortoiseStep 1.6s linear infinite;
+      }
+
+      .tortoise__leg--b {
+        animation-delay: -0.8s;
+      }
+
+      .tortoise__body {
+        animation: tortoiseBob 0.8s ease-in-out infinite;
+      }
+    }
+
+    &.is-hiding {
+      &,
+      .tortoise__leg,
+      .tortoise__body {
+        animation-play-state: paused;
+      }
+
+      .tortoise__head {
+        translate: -10px 3px;
+      }
+
+      .tortoise__legs {
+        translate: 0 -7px;
+      }
+
+      .tortoise__tail {
+        translate: 6px 0;
+      }
+    }
+  }
+
+  @keyframes tortoiseWalk {
+    100% {
+      translate: var(--walk-distance) 0;
+    }
+  }
+
+  @keyframes tortoiseStep {
+    0% {
+      rotate: -18deg;
+      translate: 0 0;
+      animation-timing-function: linear;
+    }
+
+    65% {
+      rotate: 18deg;
+      translate: 0 0;
+      animation-timing-function: ease-in-out;
+    }
+
+    82% {
+      rotate: 0deg;
+      translate: 0 -2.5px;
+      animation-timing-function: ease-out;
+    }
+
+    100% {
+      rotate: -18deg;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes tortoiseBob {
+    50% {
+      translate: 0 -0.8px;
+    }
+  }
+</style>

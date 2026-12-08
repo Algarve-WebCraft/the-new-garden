@@ -1,0 +1,81 @@
+<span class="bulb" aria-hidden="true">
+  <span class="bulb__glow"></span>
+  <svg viewBox="0 0 20 30" width="20" height="30">
+    <rect class="bulb__cap" x="6.5" y="0" width="7" height="7.5" rx="1.2"></rect>
+    <path class="bulb__glass" d="M10 7c-5 1.6-8.5 6.2-8.5 11.3a8.5 8.5 0 0 0 17 0C18.5 13.2 15 8.6 10 7z"></path>
+    <path class="bulb__glass-lit" d="M10 7c-5 1.6-8.5 6.2-8.5 11.3a8.5 8.5 0 0 0 17 0C18.5 13.2 15 8.6 10 7z"></path>
+    <path class="bulb__filament" d="M7 19.5c1-3.6 2-3.6 3 0s2 3.6 3 0"></path>
+  </svg>
+</span>
+
+<style>
+  .bulb {
+    --lit: 0;
+    position: relative;
+    display: block;
+    width: 1.25rem;
+    height: 1.875rem;
+    color: var(--bulb-line, var(--theme-wire));
+
+    svg {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .bulb__cap {
+      fill: #8c7a55;
+      stroke: rgb(0 0 0 / 0.35);
+      stroke-width: 0.6;
+    }
+
+    .bulb__glass {
+      fill: rgb(255 255 255 / 0.3);
+      stroke: currentColor;
+      stroke-width: 1;
+      stroke-opacity: 0.7;
+    }
+
+    .bulb__glass-lit {
+      fill: var(--clr-amber-20);
+      stroke: var(--clr-amber-10);
+      stroke-width: 1;
+      opacity: var(--lit);
+      transition: opacity 0.35s ease calc(var(--i, 0) * 70ms);
+    }
+
+    .bulb__filament {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1;
+      stroke-linecap: round;
+      opacity: calc(0.55 + var(--lit) * 0.45);
+      transition: stroke 0.35s ease calc(var(--i, 0) * 70ms);
+    }
+
+    .bulb__glow {
+      position: absolute;
+      top: 62%;
+      left: 50%;
+      width: 8rem;
+      height: 8rem;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgb(255 196 107 / 0.42), rgb(255 196 107 / 0.12) 38%, transparent 68%);
+      translate: -50% -50%;
+      opacity: var(--lit);
+      pointer-events: none;
+      transition: opacity 0.5s ease calc(var(--i, 0) * 70ms);
+    }
+  }
+
+  :global(html.dark-mode) .bulb,
+  :global(.bulb-lit) .bulb {
+    --lit: 1;
+
+    .bulb__filament {
+      stroke: var(--clr-amber-30);
+    }
+  }
+</style>

@@ -1,0 +1,185 @@
+<div class="critters-container" aria-hidden="true">
+  <div class="critters__butterfly">
+    <svg viewBox="0 0 64 52" width="64" height="52">
+      <g class="critters__wing critters__wing--left">
+        <path d="M31 24C24 6 9 -1 4 6c-5 7 3 16 14 18-9 3-13 11-8 16 6 6 17-2 21-14z" fill="#dca12b"></path>
+        <path d="M27 21C22 12 14 8 10 10" fill="none" stroke="#17251d" stroke-width="1.5" stroke-linecap="round"></path>
+        <circle cx="12" cy="31" r="2.6" fill="#17251d"></circle>
+      </g>
+      <g class="critters__wing critters__wing--right">
+        <path d="M33 24C40 6 55 -1 60 6c5 7-3 16-14 18 9 3 13 11 8 16-6 6-17-2-21-14z" fill="#dca12b"></path>
+        <path d="M37 21C42 12 50 8 54 10" fill="none" stroke="#17251d" stroke-width="1.5" stroke-linecap="round"></path>
+        <circle cx="52" cy="31" r="2.6" fill="#17251d"></circle>
+      </g>
+      <path d="M32 14v26" stroke="#17251d" stroke-width="3.2" stroke-linecap="round"></path>
+      <path
+        d="M31 14c-2-5-5-8-8-9M33 14c2-5 5-8 8-9"
+        fill="none"
+        stroke="#17251d"
+        stroke-width="1.4"
+        stroke-linecap="round"
+      ></path>
+    </svg>
+  </div>
+
+  <div class="critters__ufo">
+    <svg viewBox="0 0 72 70" width="72" height="70">
+      <path class="critters__beam" d="M26 30h20l14 40H12z" fill="#ffd27a"></path>
+      <path d="M22 20a14 12 0 0 1 28 0z" fill="#5ec4cc" stroke="#17251d" stroke-width="2"></path>
+      <ellipse cx="36" cy="24" rx="33" ry="8" fill="#2c4a36" stroke="#17251d" stroke-width="2"></ellipse>
+      <circle cx="18" cy="24" r="2.2" fill="#ffd27a"></circle>
+      <circle cx="36" cy="26" r="2.2" fill="#ffd27a"></circle>
+      <circle cx="54" cy="24" r="2.2" fill="#ffd27a"></circle>
+    </svg>
+  </div>
+</div>
+
+<script>
+  const critterDelay = 20000;
+  let critterTimer;
+
+  document.addEventListener("astro:page-load", () => {
+    clearTimeout(critterTimer);
+
+    const container = document.querySelector(".critters-container");
+    if (!container) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (sessionStorage.getItem("critter-seen") === "true") return;
+
+    critterTimer = setTimeout(() => {
+      const isDark = document.documentElement.classList.contains("dark-mode");
+      const critter = container.querySelector(isDark ? ".critters__ufo" : ".critters__butterfly");
+
+      sessionStorage.setItem("critter-seen", "true");
+      critter.classList.add("is-flying");
+      critter.addEventListener("animationend", () => critter.classList.remove("is-flying"), { once: true });
+    }, critterDelay);
+  });
+
+  document.addEventListener("astro:before-swap", () => clearTimeout(critterTimer));
+</script>
+
+<style>
+  .critters-container {
+    position: absolute;
+    inset: 0 0 66%;
+    z-index: 3;
+    overflow: hidden;
+    pointer-events: none;
+
+    > div {
+      position: absolute;
+      top: 40%;
+      display: none;
+    }
+
+    svg {
+      display: block;
+      overflow: visible;
+    }
+
+    .critters__butterfly {
+      left: 0;
+
+      &.is-flying {
+        display: block;
+        animation: butterflyPath 14s linear forwards;
+      }
+
+      .critters__wing {
+        transform-box: fill-box;
+        animation: wingFlap 0.22s ease-in-out infinite alternate;
+      }
+
+      .critters__wing--left {
+        transform-origin: 100% 60%;
+      }
+
+      .critters__wing--right {
+        transform-origin: 0 60%;
+      }
+    }
+
+    .critters__ufo {
+      right: 0;
+
+      &.is-flying {
+        display: block;
+        animation: ufoPath 16s ease-in-out forwards;
+      }
+
+      .critters__beam {
+        opacity: 0.35;
+        animation: beamFlicker 2.4s steps(1) infinite;
+      }
+    }
+  }
+
+  @keyframes butterflyPath {
+    0% {
+      translate: -5rem 1rem;
+    }
+
+    20% {
+      translate: 20vw -1.5rem;
+    }
+
+    40% {
+      translate: 40vw 2rem;
+    }
+
+    60% {
+      translate: 60vw -1rem;
+    }
+
+    80% {
+      translate: 80vw 1.5rem;
+    }
+
+    100% {
+      translate: calc(100vw + 5rem) -1rem;
+    }
+  }
+
+  @keyframes wingFlap {
+    to {
+      scale: 0.35 1;
+    }
+  }
+
+  @keyframes ufoPath {
+    0% {
+      translate: 6rem 0;
+      rotate: -4deg;
+    }
+
+    50% {
+      translate: -50vw 1.2rem;
+      rotate: 3deg;
+    }
+
+    100% {
+      translate: calc(-100vw - 6rem) -0.5rem;
+      rotate: -3deg;
+    }
+  }
+
+  @keyframes beamFlicker {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+
+    45% {
+      opacity: 0.08;
+    }
+
+    50% {
+      opacity: 0.4;
+    }
+
+    55% {
+      opacity: 0.1;
+    }
+  }
+</style>

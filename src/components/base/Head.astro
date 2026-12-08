@@ -1,0 +1,65 @@
+---
+import { Font } from "astro:assets";
+const { pageTitle, pageDescription, ogImage = "/assets/logos/og-logo.webp", structuredData } = Astro.props;
+const origin = Astro.site ?? Astro.url;
+const pageUrl = new URL(Astro.url.pathname, origin).href;
+const ogImageUrl = new URL(ogImage, origin).href;
+---
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="generator" content={Astro.generator} />
+<meta name="description" content={pageDescription} />
+<link rel="canonical" href={pageUrl} />
+<meta name="theme-color" content="#e8ebe2" data-light="#e8ebe2" data-dark="#0f1a14" />
+<meta property="og:title" content={pageTitle} />
+<meta property="og:description" content={pageDescription} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:url" content={pageUrl} />
+<meta property="og:type" content="website" />
+{structuredData && <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
+<link rel="icon" type="image/x-icon" href="/assets/logos/favicon.ico" />
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/logos/favicon-logo-16.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logos/favicon-logo-32.png" />
+<Font cssVariable="--ff-bricolage" preload={[{ weight: "800", style: "normal" }]} />
+<Font cssVariable="--ff-kaushan" />
+<script is:inline>
+  (() => {
+    const path = location.pathname.replace(/\/+$/, "") || "/";
+    const isHome = path === "/";
+
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (isHome && !reducedMotion && sessionStorage.getItem("home-intro-complete") !== "true") {
+      document.documentElement.classList.add("home-intro-pending");
+      setTimeout(() => document.documentElement.classList.remove("home-intro-pending"), 4000);
+    }
+  })();
+</script>
+<script is:inline>
+  (() => {
+    const themeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function syncTheme() {
+      const storedTheme = localStorage.getItem("theme");
+      const isDark = storedTheme ? storedTheme === "dark" : themeQuery.matches;
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+
+      document.documentElement.classList.toggle("dark-mode", isDark);
+
+      if (themeColor?.dataset.light && themeColor.dataset.dark) {
+        themeColor.content = isDark ? themeColor.dataset.dark : themeColor.dataset.light;
+      }
+
+      document.querySelectorAll("#dark-mode-toggle").forEach((button) => {
+        button.setAttribute("aria-pressed", String(isDark));
+      });
+    }
+
+    syncTheme();
+
+    document.addEventListener("astro:after-swap", syncTheme);
+    document.addEventListener("astro:page-load", syncTheme);
+  })();
+</script>
+<title>{pageTitle}</title>

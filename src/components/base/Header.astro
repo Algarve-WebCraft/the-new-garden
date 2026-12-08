@@ -1,0 +1,671 @@
+---
+import Bulb from "../Bulb.astro";
+
+const navPages = [
+  { href: "/", label: "Home" },
+  { href: "/about/", label: "About" },
+  { href: "/menu/", label: "Menu" },
+  { href: "/gallery/", label: "Gallery" },
+  { href: "/reserve/", label: "Reserve" },
+];
+const swag = "M0 1 Q50 27 100 1";
+---
+
+<header id="header" class="header">
+  <a href="#skip-link" class="skip-to-content">
+    Skip to main content
+  </a>
+
+  <div class="wrapper wrapper--wide header__inner-container">
+    <a href="/" class="header__logo-link" aria-label="The Garden Bar and Grill, home">
+      <img src="/assets/logos/garden-logo-large.webp" width="600" height="415" alt="" />
+    </a>
+
+    <button
+      class="header__hamburger-btn"
+      type="button"
+      id="hamburger"
+      aria-label="Open navigation"
+      aria-controls="navigation"
+      aria-expanded="false"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <nav id="navigation" class="header__nav" aria-label="Main">
+      <ul>
+        {navPages.map((page, index) => (
+          <li style={`--i: ${navPages.length - 1 - index}`}>
+            {index === 0 && (
+              <svg
+                class="header__swag header__swag--lead"
+                viewBox="0 0 100 14"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path d={swag} />
+              </svg>
+            )}
+            <svg class="header__swag" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true">
+              <path d={swag} />
+            </svg>
+            <Bulb />
+            <a href={page.href}>{page.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header__mobile-festoon" aria-hidden="true">
+      {[0, 1, 2].map((index) => (
+        <span style={`--i: ${2 - index}`}>
+          <svg class="header__swag" viewBox="0 0 100 14" preserveAspectRatio="none">
+            <path d={swag} />
+          </svg>
+          <Bulb />
+        </span>
+      ))}
+    </div>
+
+    <button id="dark-mode-toggle" type="button" aria-label="Evening mode" aria-pressed="false">
+      <span class="pull-cord__swing">
+        <span class="pull-cord__string"></span>
+        <span class="pull-cord__tag" aria-hidden="true">
+          <span>Pull for evening</span>
+          <span>Pull for daytime</span>
+        </span>
+        <span class="pull-cord__bead">
+          <svg
+            class="pull-cord__sun"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4.2" fill="currentColor"></circle>
+            <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path>
+          </svg>
+          <svg class="pull-cord__moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.2 15.4A8.6 8.6 0 0 1 8.6 3.8a8.6 8.6 0 1 0 11.6 11.6z"></path>
+          </svg>
+        </span>
+      </span>
+    </button>
+  </div>
+</header>
+
+<style>
+  .header {
+    --header-ink: var(--theme-heading);
+    --header-wire: var(--theme-wire);
+    --bulb-line: var(--header-wire);
+    position: relative;
+    z-index: 1000;
+    color: var(--header-ink);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 -5rem;
+      background: linear-gradient(rgb(0 0 0 / 0.5), transparent);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .header__inner-container {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: clamp(0.75rem, 2vw, 2rem);
+      padding-top: 0.75rem;
+      min-height: 6.5rem;
+    }
+
+    .header__logo-link {
+      flex: none;
+      width: clamp(6rem, 4rem + 4vw, 7.5rem);
+      margin-top: 0.25rem;
+
+      img {
+        width: 100%;
+        transition: filter 0.4s ease;
+      }
+    }
+
+    .header__nav {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: grid;
+      place-items: safe center;
+      padding: 6rem 1.5rem 3rem;
+      overflow-y: auto;
+      background-color: var(--clr-green-30);
+      background-image: var(--texture-grain-v);
+      background-size: 160px 320px;
+      visibility: hidden;
+      translate: 0 -100%;
+      transition:
+        translate 0.55s cubic-bezier(0.3, 1.3, 0.5, 1),
+        visibility 0s linear 0.55s;
+
+      @media (width > 48rem) {
+        position: relative;
+        inset: auto;
+        z-index: 0;
+        flex: 1;
+        display: block;
+        place-items: normal;
+        padding: 0;
+        overflow: visible;
+        background: none;
+        visibility: visible;
+        translate: none;
+        transition: none;
+      }
+
+      &.is-open {
+        visibility: visible;
+        translate: 0 0;
+        transition: translate 0.55s cubic-bezier(0.3, 1.3, 0.5, 1);
+      }
+
+      ul {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.75rem;
+
+        @media (width > 48rem) {
+          position: relative;
+          flex-direction: row;
+          align-items: stretch;
+          gap: 0;
+        }
+
+        &::before,
+        &::after {
+          @media (width > 48rem) {
+            content: "";
+            position: absolute;
+            top: -0.2rem;
+            width: 0.55rem;
+            height: 0.55rem;
+            border: 2px solid var(--header-wire);
+            border-radius: 50%;
+          }
+        }
+
+        &::before {
+          left: -0.3rem;
+        }
+
+        &::after {
+          right: -0.3rem;
+        }
+      }
+
+      li {
+        --lit: 1;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.35rem;
+
+        @media (width > 48rem) {
+          --lit: 0;
+          flex: 1 1 0;
+          gap: 0.4rem;
+        }
+      }
+
+      .bulb {
+        --bulb-line: var(--clr-cream-10);
+
+        @media (width > 48rem) {
+          --bulb-line: var(--header-wire);
+        }
+      }
+
+      a {
+        position: relative;
+        font-size: var(--fs-48);
+        font-weight: var(--fw-extrabold);
+        line-height: var(--lh-110);
+        color: var(--clr-cream-20);
+        padding: 0.2rem 0.4rem;
+        transition: opacity 0.2s ease-out;
+
+        @media (width > 48rem) {
+          font-size: var(--fs-16);
+          font-weight: var(--fw-semibold);
+          color: var(--header-ink);
+        }
+
+        &::after {
+          content: "";
+          position: absolute;
+          left: -4%;
+          right: -4%;
+          bottom: -0.15em;
+          height: 0.42em;
+          background-color: var(--underline-color, var(--clr-amber-20));
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7.5C20 3.6 44 2.4 64 3c13 .4 24 1.6 34 3.4-1 1.6-3 2.2-6 2.1-13-.7-29-.4-45 .6-15 .9-31 1.9-44 1.5C1 10.4.6 8.6 2 7.5z'/%3E%3C/svg%3E")
+            center / 100% 100% no-repeat;
+          clip-path: inset(0 100% 0 0);
+          transition: clip-path 0.6s ease-out;
+
+          @media (width > 48rem) {
+            --underline-color: var(--theme-link);
+          }
+        }
+
+        &:hover:not(.active-link) {
+          opacity: 0.65;
+        }
+
+        &.animate-underline::after {
+          clip-path: inset(0 0 0 0);
+        }
+      }
+    }
+
+    .header__swag {
+      display: none;
+
+      @media (width > 48rem) {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        display: block;
+        width: 100%;
+        height: 0.9rem;
+        overflow: visible;
+      }
+
+      path {
+        fill: none;
+        stroke: var(--header-wire);
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+    }
+
+    li:last-child > .header__swag {
+      width: 50%;
+    }
+
+    .header__swag--lead {
+      left: 0;
+      width: 50%;
+    }
+
+    .header__mobile-festoon {
+      position: relative;
+      order: 1;
+      flex: 1;
+      display: flex;
+      max-width: 14rem;
+      margin-inline: auto;
+
+      @media (width > 48rem) {
+        display: none;
+      }
+
+      span {
+        position: relative;
+        flex: 1;
+        display: flex;
+        justify-content: center;
+      }
+
+      .header__swag {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        display: block;
+        width: 100%;
+        height: 0.8rem;
+      }
+
+      span:last-child .header__swag {
+        display: none;
+      }
+    }
+
+    .header__hamburger-btn {
+      position: relative;
+      order: 2;
+      z-index: 2;
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.4rem;
+      width: 2.75rem;
+      height: 2.75rem;
+      margin-top: 0.85rem;
+      padding: 0.55rem;
+      border: none;
+      background: transparent;
+      color: var(--header-ink);
+      cursor: pointer;
+      touch-action: manipulation;
+
+      @media (width > 48rem) {
+        display: none;
+      }
+
+      span {
+        display: block;
+        height: 3px;
+        border-radius: 3px 1px 2px 3px;
+        background: currentColor;
+        transition:
+          translate 0.4s ease,
+          rotate 0.4s ease,
+          opacity 0.3s ease;
+      }
+
+      span:nth-child(1) {
+        width: 88%;
+        rotate: -2deg;
+      }
+
+      span:nth-child(3) {
+        width: 72%;
+        rotate: 2deg;
+      }
+
+      &.is-active {
+        color: var(--clr-cream-20);
+
+        span:nth-child(1) {
+          width: 100%;
+          translate: 0 0.55rem;
+          rotate: 45deg;
+        }
+
+        span:nth-child(2) {
+          opacity: 0;
+        }
+
+        span:nth-child(3) {
+          width: 100%;
+          translate: 0 -0.55rem;
+          rotate: -45deg;
+        }
+      }
+    }
+
+    #dark-mode-toggle {
+      z-index: 2;
+      order: 3;
+      flex: none;
+      margin-top: -0.75rem;
+    }
+  }
+
+  :global(body.home) .header {
+    --header-ink: var(--clr-cream-20);
+    --header-wire: rgb(246 239 224 / 0.85);
+    position: absolute;
+    inset: 0 0 auto;
+
+    &::before {
+      opacity: 1;
+    }
+
+    .header__logo-link {
+      display: none;
+    }
+
+    .header__nav {
+      @media (width > 48rem) {
+        margin-right: 8rem;
+      }
+    }
+
+    .header__nav a {
+      text-shadow: 0 1px 8px rgb(0 0 0 / 0.5);
+    }
+  }
+
+  :global(html.dark-mode) .header .header__logo-link img {
+    filter: brightness(0) invert(0.93) sepia(0.15);
+  }
+
+  :global(html:not(.dark-mode)) .header .header__nav li.bulb-lit {
+    @media (width > 48rem) {
+      --lit: 1;
+    }
+  }
+
+  :global(body:not(.home)) .header .pull-cord__tag {
+    display: none;
+  }
+</style>
+
+<script>
+  const desktopQuery = window.matchMedia("(width > 48rem)");
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  document.addEventListener("astro:page-load", () => {
+    updateActiveNavLink();
+    activateHamburgerMenu();
+  });
+
+  document.addEventListener("click", (event) => {
+    if (event.target.closest(".header__nav, .header__hamburger-btn, #dark-mode-toggle")) return;
+    closeMenu();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    const hamburgerBtn = document.querySelector(".header__hamburger-btn");
+    if (event.key !== "Escape" || hamburgerBtn?.getAttribute("aria-expanded") !== "true") return;
+
+    closeMenu();
+    hamburgerBtn.focus();
+  });
+
+  document.addEventListener(
+    "click",
+    (event) => {
+      const link = event.target.closest("a[href]");
+      if (!link || event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if ((link.target && link.target !== "_self") || link.hasAttribute("download")) return;
+      if (link.classList.contains("skip-to-content")) return;
+
+      const url = new URL(link.href);
+      const isSamePage =
+        url.origin === window.location.origin &&
+        normalizePath(url.pathname) === normalizePath(window.location.pathname) &&
+        url.search === window.location.search;
+      if (!isSamePage) return;
+
+      const target = url.hash ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null;
+      if (url.hash && !target) return;
+
+      event.preventDefault();
+      closeMenu();
+
+      const behavior = reducedMotionQuery.matches ? "auto" : "smooth";
+
+      if (!target) {
+        window.scrollTo({ top: 0, behavior });
+        if (window.location.hash) history.replaceState(history.state, "", url.pathname + url.search);
+        return;
+      }
+
+      target.scrollIntoView({ behavior, block: "start" });
+      history.replaceState(history.state, "", url.hash);
+
+      if (behavior === "smooth") {
+        const settledTop =
+          (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) +
+          (parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
+
+        window.addEventListener(
+          "scrollend",
+          () => {
+            const offset = target.getBoundingClientRect().top - settledTop;
+            if (Math.abs(offset) > 1 && Math.abs(offset) < 160) target.scrollIntoView({ behavior, block: "start" });
+          },
+          { once: true },
+        );
+      }
+
+      if (!target.matches("a[href], button, input, select, textarea, [tabindex]"))
+        target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+    },
+    { capture: true },
+  );
+
+  desktopQuery.addEventListener("change", () => {
+    const hamburgerBtn = document.querySelector(".header__hamburger-btn");
+    const navBar = document.querySelector(".header__nav");
+
+    if (hamburgerBtn && navBar) setNavAttributes(hamburgerBtn, navBar);
+  });
+
+  document.addEventListener("click", (event) => {
+    const toggle = event.target.closest("#dark-mode-toggle");
+    if (!toggle) return;
+
+    const html = document.documentElement;
+    const reduced = reducedMotionQuery.matches;
+
+    if (!reduced) {
+      toggle.classList.remove("is-pulled");
+      void toggle.offsetWidth;
+      toggle.classList.add("is-pulled");
+    }
+
+    const applyTheme = () => {
+      const isDark = html.classList.toggle("dark-mode");
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+      toggle.setAttribute("aria-pressed", String(isDark));
+
+      if (themeColor?.dataset.light && themeColor.dataset.dark) {
+        themeColor.content = isDark ? themeColor.dataset.dark : themeColor.dataset.light;
+      }
+    };
+
+    if (reduced || !document.startViewTransition) {
+      applyTheme();
+      return;
+    }
+
+    setTimeout(() => {
+      const bead = toggle.querySelector(".pull-cord__bead").getBoundingClientRect();
+      const x = bead.left + bead.width / 2;
+      const y = bead.top + bead.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+      html.classList.add("theme-switching");
+      const transition = document.startViewTransition(applyTheme);
+      transition.ready.then(() => {
+        html.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          { duration: 1800, easing: "cubic-bezier(0.55, 0, 0.3, 1)", pseudoElement: "::view-transition-new(root)" },
+        );
+      });
+      transition.finished.finally(() => html.classList.remove("theme-switching"));
+    }, 180);
+  });
+
+  document.addEventListener("animationend", (event) => {
+    if (event.animationName === "cordStretch") event.target.closest("#dark-mode-toggle")?.classList.remove("is-pulled");
+  });
+
+  function setNavAttributes(hamburgerBtn, navBar) {
+    const isOpen = navBar.classList.contains("is-open");
+    const isReachable = isOpen || desktopQuery.matches;
+
+    navBar.setAttribute("aria-hidden", String(!isReachable));
+    hamburgerBtn.setAttribute("aria-expanded", String(isOpen));
+    hamburgerBtn.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+
+    navBar.querySelectorAll("a").forEach((link) => {
+      link.tabIndex = isReachable ? 0 : -1;
+    });
+
+    if (!isReachable && navBar.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+
+    document.querySelector("main").inert = isOpen && !desktopQuery.matches;
+  }
+
+  function normalizePath(path) {
+    return path.replace(/\/+$/, "") || "/";
+  }
+
+  function closeMenu() {
+    const hamburgerBtn = document.querySelector(".header__hamburger-btn");
+    const navBar = document.querySelector(".header__nav");
+
+    if (!hamburgerBtn || !navBar || !navBar.classList.contains("is-open")) return;
+
+    hamburgerBtn.classList.remove("is-active");
+    navBar.classList.remove("is-open");
+    setNavAttributes(hamburgerBtn, navBar);
+  }
+
+  function activateHamburgerMenu() {
+    const hamburgerBtn = document.querySelector(".header__hamburger-btn");
+    const navBar = document.querySelector(".header__nav");
+
+    if (hamburgerBtn.dataset.initialized === "true") {
+      setNavAttributes(hamburgerBtn, navBar);
+      return;
+    }
+    hamburgerBtn.dataset.initialized = "true";
+
+    hamburgerBtn.addEventListener("click", () => {
+      if (navBar.classList.contains("is-open")) {
+        closeMenu();
+        return;
+      }
+
+      hamburgerBtn.classList.add("is-active");
+      navBar.classList.add("is-open");
+      setNavAttributes(hamburgerBtn, navBar);
+    });
+
+    setNavAttributes(hamburgerBtn, navBar);
+  }
+
+  function updateActiveNavLink() {
+    const navBarLinks = document.querySelectorAll(".header__nav a");
+    const currentPath = normalizePath(window.location.pathname);
+
+    navBarLinks.forEach((link) => {
+      const isActive = normalizePath(new URL(link.href).pathname) === currentPath;
+
+      link.classList.toggle("active-link", isActive);
+      link.closest("li")?.classList.toggle("bulb-lit", isActive);
+      link.classList.remove("animate-underline");
+      if (isActive) {
+        link.setAttribute("aria-current", "page");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+
+      if (isActive) {
+        requestAnimationFrame(() => {
+          link.classList.add("animate-underline");
+        });
+      }
+    });
+  }
+</script>

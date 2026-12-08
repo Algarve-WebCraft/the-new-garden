@@ -1,0 +1,249 @@
+---
+import { Image, getImage } from "astro:assets";
+
+const { id, title, groups } = Astro.props;
+
+const boardGroups = await Promise.all(
+  groups.map(async (group) => {
+    const pages = await Promise.all(
+      group.pages.map(async (page) => {
+        const full = await getImage({ src: page.image, format: "webp", width: page.image.width });
+        return {
+          ...page,
+          viewer: { src: full.src, alt: page.alt, width: page.image.width, height: page.image.height, zoomable: true },
+        };
+      }),
+    );
+    return { ...group, pages };
+  }),
+);
+---
+
+<section class="menu-board-container" id={id} aria-labelledby={`${id}-heading`} data-animate="fade-in">
+  <div class="menu-board__header-container">
+    <h2 id={`${id}-heading`} class="cmp-main-heading">
+      {title}
+    </h2>
+
+    {boardGroups.length > 1 && (
+      <div class="menu-board__switch-container" role="group" aria-labelledby={`${id}-switch-label`}>
+        <span id={`${id}-switch-label`} class="visually-hidden">
+          Menu language
+        </span>
+        {boardGroups.map((group, index) => (
+          <button type="button" class="menu-board__switch" data-group={group.key} aria-pressed={String(index === 0)}>
+            {group.label}
+          </button>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <div class="menu-board__board">
+    <span class="menu-board__clip" aria-hidden="true"></span>
+    {boardGroups.map((group, index) => (
+      <div
+        class="menu-board__pages-container"
+        data-group={group.key}
+        data-pages={JSON.stringify(group.pages.map((page) => page.viewer))}
+        hidden={index !== 0}
+      >
+        {group.pages.map((page, pageIndex) => (
+          <button
+            type="button"
+            class="menu-board__page"
+            data-index={pageIndex}
+            style={`--page-w: ${page.image.width}px; --page-ratio: ${page.image.width} / ${page.image.height}`}
+          >
+            <Image
+              src={page.image}
+              alt={page.alt}
+              width={page.image.width}
+              height={page.image.height}
+              format="webp"
+              loading="lazy"
+            />
+            <span class="menu-board__zoom" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <circle cx="10.5" cy="10.5" r="6"></circle>
+                <path d="M15 15l5 5M10.5 8v5M8 10.5h5"></path>
+              </svg>
+            </span>
+          </button>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .menu-board-container {
+    scroll-margin-top: 1.5rem;
+
+    .menu-board__header-container {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .menu-board__switch-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .menu-board__switch {
+      padding: 0.55rem 1.1rem;
+      font-size: var(--fs-16);
+      font-weight: var(--fw-semibold);
+      line-height: var(--lh-110);
+      color: var(--theme-heading);
+      background: transparent;
+      border: 2px solid var(--theme-heading);
+      border-radius: 10px 14px 9px 13px / 13px 9px 14px 10px;
+      transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+
+      &:hover {
+        background-color: rgb(30 58 43 / 0.08);
+      }
+
+      &[aria-pressed="true"] {
+        color: var(--theme-btn-text);
+        background-color: var(--theme-btn);
+        background-image: var(--texture-grain-h);
+        background-size: 320px 160px;
+        border-color: transparent;
+        box-shadow: inset 0 1px 0 var(--theme-btn-edge);
+      }
+    }
+
+    .menu-board__board {
+      position: relative;
+      padding: clamp(2.75rem, 2rem + 2vw, 3.75rem) clamp(0.75rem, 2.5vw, 2.5rem) clamp(1.25rem, 2.5vw, 2.5rem);
+      background-color: var(--clr-wood-20);
+      background-image:
+        linear-gradient(180deg, rgb(255 255 255 / 0.12), transparent 4%, transparent 92%, rgb(0 0 0 / 0.2)),
+        var(--texture-grain-h);
+      background-size:
+        100% 100%,
+        320px 160px;
+      border-radius: 4px;
+      box-shadow:
+        inset 0 1.5px 0 rgb(255 255 255 / 0.25),
+        inset 0 -2px 0 rgb(0 0 0 / 0.3),
+        var(--box-shadow-20);
+    }
+
+    .menu-board__clip {
+      position: absolute;
+      top: -0.9rem;
+      left: 50%;
+      z-index: 1;
+      width: clamp(7rem, 5rem + 6vw, 10rem);
+      height: 2.8rem;
+      border-radius: 6px 6px 10px 10px;
+      background: linear-gradient(180deg, #e2e2de, #9c9c96 45%, #c9c9c4 70%, #7d7d78);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.7),
+        0 4px 6px rgb(0 0 0 / 0.4);
+      translate: -50% 0;
+
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        top: 55%;
+        width: 0.55rem;
+        height: 0.55rem;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #f4f4f0, #6c6c66 70%);
+        box-shadow: 0 1px 1px rgb(0 0 0 / 0.5);
+      }
+
+      &::before {
+        left: 0.9rem;
+      }
+
+      &::after {
+        right: 0.9rem;
+      }
+    }
+
+    .menu-board__pages-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(1rem, 2vw, 2rem);
+
+      @media (width > 56rem) {
+        flex-direction: row;
+        justify-content: center;
+        align-items: flex-start;
+      }
+
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    .menu-board__page {
+      position: relative;
+      display: block;
+      width: 100%;
+      max-width: var(--page-w);
+      padding: 0;
+      border: none;
+      background-color: var(--clr-white-20);
+      box-shadow:
+        0 1px 2px rgb(0 0 0 / 0.25),
+        4px 10px 18px -6px rgb(0 0 0 / 0.5);
+      cursor: zoom-in;
+      transition: translate 0.25s ease;
+
+      @media (width > 56rem) {
+        width: min(calc(50% - 1rem), calc(min(44.75rem, 70svh) * var(--page-ratio)));
+        height: auto;
+        aspect-ratio: var(--page-ratio);
+        max-width: none;
+      }
+
+      &:hover {
+        translate: 0 -3px;
+      }
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .menu-board__zoom {
+        position: absolute;
+        right: 0.75rem;
+        bottom: 0.75rem;
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: 50%;
+        color: var(--clr-cream-20);
+        background-color: var(--clr-green-30);
+        box-shadow: var(--box-shadow-10);
+        transition: scale 0.25s ease;
+
+        svg {
+          width: 55%;
+          height: 55%;
+        }
+      }
+
+      &:hover .menu-board__zoom {
+        scale: 1.1;
+      }
+    }
+  }
+</style>

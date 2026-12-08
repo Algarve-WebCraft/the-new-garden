@@ -1,0 +1,200 @@
+html.dark-mode {
+  color-scheme: dark;
+  background-color: var(--theme-page);
+  --theme-page: var(--clr-green-10);
+  --theme-text: var(--clr-cream-10);
+  --theme-heading: var(--clr-cream-20);
+  --theme-link: var(--clr-teal-20);
+  --theme-btn: var(--clr-amber-20);
+  --theme-btn-text: var(--clr-green-20);
+  --theme-btn-edge: rgb(255 255 255 / 0.5);
+  --theme-btn-glow: rgb(255 196 107 / 0.35);
+  --theme-board-edge: rgb(255 210 122 / 0.5);
+  --theme-wire: rgb(239 232 216 / 0.55);
+  --theme-shadow: rgb(0 0 0 / 0.55);
+  --theme-seam: var(--clr-amber-10);
+  --theme-foliage: var(--clr-green-05);
+  --theme-foliage-opacity: 0.75;
+  --theme-foliage-far: var(--clr-green-30);
+  --theme-foliage-far-opacity: 0.25;
+}
+
+#dark-mode-toggle {
+  position: relative;
+  display: block;
+  width: 3.5rem;
+  height: 6.75rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:focus-visible {
+    outline-offset: -2px;
+    border-radius: 2rem;
+  }
+
+  .pull-cord__swing {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 0;
+    transition: rotate 0.6s ease;
+  }
+
+  .pull-cord__string {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: 4.25rem;
+    background: var(--header-wire, var(--theme-wire));
+    translate: -50% 0;
+    transform-origin: 50% 0;
+  }
+
+  .pull-cord__bead {
+    position: absolute;
+    top: 4.1rem;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.35), transparent 45%),
+      radial-gradient(circle at 50% 50%, var(--clr-wood-30), var(--clr-wood-10) 95%);
+    box-shadow:
+      inset 0 -3px 4px rgb(0 0 0 / 0.3),
+      3px 6px 10px -2px rgb(0 0 0 / 0.45);
+    translate: -50% 0;
+
+    svg {
+      grid-area: 1 / 1;
+      width: 1.35rem;
+      height: 1.35rem;
+      transition:
+        opacity 0.4s ease,
+        scale 0.4s ease;
+    }
+  }
+
+  .pull-cord__sun {
+    color: var(--clr-amber-20);
+  }
+
+  .pull-cord__moon {
+    color: var(--clr-cream-20);
+    opacity: 0;
+    scale: 0.4;
+  }
+
+  .pull-cord__tag {
+    position: absolute;
+    top: 2.4rem;
+    right: calc(50% + 0.15rem);
+    padding: 0.35rem 0.8rem 0.45rem;
+    font-family: var(--ff-kaushan);
+    font-size: var(--fs-20);
+    line-height: var(--lh-110);
+    white-space: nowrap;
+    color: var(--clr-cream-20);
+    background-color: var(--clr-green-30);
+    background-image: var(--texture-grain-h);
+    background-size: 320px 160px;
+    border-radius: 3px 5px 4px 3px;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.2),
+      4px 8px 14px -4px rgb(0 0 0 / 0.5);
+    rotate: -4deg;
+    transform-origin: 100% 0;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0.55rem;
+      right: -0.35rem;
+      width: 0.55rem;
+      height: 1px;
+      background: var(--header-wire, var(--theme-wire));
+    }
+
+    span + span {
+      display: none;
+    }
+
+    @media (width <= 48rem) {
+      display: none;
+    }
+  }
+
+  &:hover .pull-cord__swing {
+    rotate: -3deg;
+  }
+
+  &.is-pulled {
+    .pull-cord__string {
+      animation: cordStretch 0.45s ease-out;
+    }
+
+    .pull-cord__bead {
+      animation: cordPull 0.45s ease-out;
+    }
+
+    .pull-cord__tag {
+      animation: cordPullTag 0.45s ease-out;
+    }
+  }
+}
+
+html.dark-mode #dark-mode-toggle {
+  .pull-cord__sun {
+    opacity: 0;
+    scale: 0.4;
+  }
+
+  .pull-cord__moon {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .pull-cord__tag span {
+    display: none;
+
+    & + span {
+      display: inline;
+    }
+  }
+}
+
+@keyframes cordStretch {
+  40% {
+    scale: 1 1.16;
+  }
+
+  70% {
+    scale: 1 0.97;
+  }
+}
+
+@keyframes cordPull {
+  40% {
+    translate: -50% 0.7rem;
+  }
+
+  70% {
+    translate: -50% -0.2rem;
+  }
+}
+
+@keyframes cordPullTag {
+  40% {
+    translate: 0 0.7rem;
+  }
+
+  70% {
+    translate: 0 -0.2rem;
+  }
+}
