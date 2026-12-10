@@ -3,6 +3,7 @@ import { Image, getImage } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Bulb from "../components/Bulb.astro";
 import PhotoViewer from "../components/PhotoViewer.astro";
+import Footer from "../components/base/Footer.astro";
 import { highlights } from "../data/highlights.js";
 import originCover from "../assets/images/background/origin-cover.webp";
 import gardenToday from "../assets/images/day/garden-day-4.webp";
@@ -26,6 +27,7 @@ const swag = "M0 1 Q25 22 50 1 Q75 22 100 1";
 <BaseLayout
   pageTitle="About | The Garden Bar and Grill"
   pageDescription="Learn more about The Garden, our story, and how the hidden gem of Lagos came to be."
+  ownFooter
 >
   <section class="story-container cmp-main-section" id="skip-link" aria-labelledby="story-heading">
     <div class="wrapper">
@@ -136,6 +138,8 @@ const swag = "M0 1 Q25 22 50 1 Q75 22 100 1";
         ))}
       </ul>
     </div>
+
+    <Footer />
   </section>
 
   <PhotoViewer />
@@ -539,7 +543,7 @@ const swag = "M0 1 Q25 22 50 1 Q75 22 100 1";
     --print-w: min(70vw, 26rem);
     --print-gap: 1.75rem;
     position: relative;
-    padding-block: 2rem clamp(4rem, 2rem + 6vw, 8rem);
+    padding-top: 2rem;
 
     @media (width > 64rem) {
       --print-w: calc(30svh * 1.5);
@@ -593,13 +597,17 @@ const swag = "M0 1 Q25 22 50 1 Q75 22 100 1";
       grid-auto-flow: column;
       grid-auto-columns: var(--print-w);
       column-gap: var(--print-gap);
-      row-gap: 3.5rem;
+      row-gap: var(--print-row-gap, 3.5rem);
       width: max-content;
       padding-inline: clamp(1rem, 3.5vw, 3rem) calc(clamp(1rem, 3.5vw, 3rem) + var(--print-w) / 2);
 
       @media (width > 64rem) {
         grid-template-rows: auto auto;
       }
+    }
+
+    .footer-container {
+      margin-top: clamp(4rem, 2rem + 6vw, 8rem);
     }
   }
 
@@ -711,16 +719,26 @@ const swag = "M0 1 Q25 22 50 1 Q75 22 100 1";
   }
 
   .photo-line-container.is-pinned {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: center;
+    --print-w: calc(min(30svh, (100svh - 19rem) / 2) * 1.5);
+    --print-row-gap: 2.25rem;
+    display: flex;
+    flex-direction: column;
     min-height: 100svh;
-    padding-block: 1.5rem;
+    padding-top: 1.5rem;
+
+    .photo-line__header-container {
+      margin-block: auto 1.5rem;
+    }
 
     .photo-line__track-container {
       overflow: visible;
       scroll-snap-type: none;
       touch-action: pan-y;
+      padding-bottom: 1rem;
+    }
+
+    .footer-container {
+      margin-top: auto;
     }
   }
 </style>

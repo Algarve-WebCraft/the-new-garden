@@ -603,7 +603,9 @@ const swag = "M0 1 Q50 27 100 1";
       document.activeElement.blur();
     }
 
-    document.querySelector("main").inert = isOpen && !desktopQuery.matches;
+    document.querySelectorAll("main, body > footer").forEach((element) => {
+      element.inert = isOpen && !desktopQuery.matches;
+    });
   }
 
   function normalizePath(path) {

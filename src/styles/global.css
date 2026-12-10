@@ -351,7 +351,8 @@
       min-width: 0;
     }
 
-    > main {
+    > main,
+    > footer {
       position: relative;
       z-index: 1;
     }

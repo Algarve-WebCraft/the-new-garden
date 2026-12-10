@@ -4,9 +4,10 @@ import "../styles/global.css";
 import "../styles/dark-mode.css";
 import Head from "../components/base/Head.astro";
 import Header from "../components/base/Header.astro";
+import Footer from "../components/base/Footer.astro";
 
 const htmlLang = "en";
-const { bodyClass, pageTitle, pageDescription, structuredData } = Astro.props;
+const { bodyClass, pageTitle, pageDescription, structuredData, ownFooter } = Astro.props;
 
 const round = (value) => Math.round(value * 10) / 10;
 const seeded = (n) => {
@@ -204,6 +205,8 @@ const pageTransition = { forwards: crossfade, backwards: crossfade };
     <main>
       <slot />
     </main>
+
+    {!ownFooter && <Footer />}
 
     <div class="light-layer" aria-hidden="true">
       <span class="light-layer__wash"></span>
