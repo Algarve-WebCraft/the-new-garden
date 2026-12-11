@@ -43,8 +43,8 @@ const books = albums.map((album) => {
     <div class="gallery-table-container">
       <div class="gallery-table__surface">
         <ul class="gallery-table__books">
-          {books.map((book) => (
-            <GalleryBook {...book} />
+          {books.map((book, index) => (
+            <GalleryBook {...book} priority={index === 0} />
           ))}
         </ul>
       </div>

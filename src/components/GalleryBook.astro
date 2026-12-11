@@ -1,33 +1,25 @@
 ---
 import { Image } from "astro:assets";
 
-const { slug, title, count, variant, cover, turn, thickness } = Astro.props;
+const { slug, title, count, variant, cover, turn, thickness, priority } = Astro.props;
 ---
 
 <li class="gallery-book-block" style={`--turn: ${turn}deg; --thickness: ${thickness}px`} data-album={slug}>
-  <button
-    type="button"
-    class={`gallery-book gallery-book--${variant}`}
-    data-album={slug}
-    data-variant={variant}
-    aria-label={`Open ${title}, ${count} photos`}
-  >
+  <button type="button" class={`gallery-book gallery-book--${variant}`} data-album={slug} data-variant={variant}>
     <span class="gallery-book__shadow" aria-hidden="true"></span>
-    <span class="gallery-book__body" aria-hidden="true">
+    <span class="gallery-book__body">
       <span class="gallery-book__pages-top"></span>
       <span class="gallery-book__edge gallery-book__edge--front"></span>
       <span class="gallery-book__edge gallery-book__edge--side"></span>
       <span class="gallery-book__spine"></span>
       <span class="gallery-book__cover">
         <span class="gallery-book__photo">
-          <Image src={cover} alt="" width={400} format="webp" />
+          <Image src={cover} alt="" width={400} format="webp" priority={priority} />
         </span>
         <span class="gallery-book__label">{title}</span>
       </span>
     </span>
-    <span class="gallery-book__count" aria-hidden="true">
-      {count} photos
-    </span>
+    <span class="gallery-book__count">{count} photos</span>
   </button>
 </li>
 
