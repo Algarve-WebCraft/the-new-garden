@@ -5,6 +5,7 @@ import { albums, albumNumbers, photoUrls } from "../data/albums.js";
 import { openPhotoViewer } from "./photoViewer.js";
 
 const POUR_COUNT = 18;
+const FIRST_TILES = 48;
 const EMPTY_CHECK = 24;
 const POUR_WAIT = 600;
 const THUMB_SIZES = "(width > 56rem) 12rem, 7.5rem";
@@ -64,6 +65,8 @@ document.addEventListener("astro:page-load", () => {
 
   const slug = decodeURIComponent(location.hash.slice(1));
   if (findAlbum(slug)) openAlbum(slug, { animate: false, push: false });
+
+  if (!reducedMotionQuery.matches) loadGsap();
 });
 
 window.addEventListener("popstate", async () => {
@@ -189,16 +192,13 @@ function buildTiles(album) {
     tile.append(image);
     item.append(tile);
 
-    if (index < POUR_COUNT) {
-      image.srcset = image.dataset.srcset;
-    } else {
-      gallery.observer.observe(item);
-    }
+    if (index < POUR_COUNT) image.srcset = image.dataset.srcset;
 
     return item;
   });
 
-  gallery.grid.replaceChildren(...items);
+  gallery.grid.replaceChildren(...items.slice(0, FIRST_TILES));
+  return items;
 }
 
 async function openAlbum(slug, { animate = true, push = true } = {}) {
@@ -224,7 +224,7 @@ async function openAlbum(slug, { animate = true, push = true } = {}) {
   gallery.book.dataset.variant = bookButton.dataset.variant;
   gallery.heading.textContent = album.title;
   gallery.count.textContent = `${albumNumbers(album).length} photos`;
-  buildTiles(album);
+  const items = buildTiles(album);
 
   gallery.table.hidden = true;
   gallery.panel.hidden = false;
@@ -241,10 +241,13 @@ async function openAlbum(slug, { animate = true, push = true } = {}) {
   gallery.heading.focus({ preventScroll: true });
 
   if (shouldAnimate) {
+    const timeline = panelInTimeline(fromRect, scrollBefore - window.scrollY);
     await Promise.race([preloads.get(slug), wait(POUR_WAIT)]);
-    await panelInTimeline(fromRect, scrollBefore - window.scrollY);
+    await timeline.play();
   }
 
+  gallery.grid.append(...items.slice(FIRST_TILES));
+  items.slice(POUR_COUNT).forEach((item) => gallery.observer.observe(item));
   gallery.busy = false;
 }
 
@@ -281,16 +284,24 @@ function bookOrigin() {
 }
 
 function pourTiles() {
-  return [...gallery.grid.querySelectorAll("li:not([hidden]) .album__tile")].filter((tile) => {
+  const tiles = [];
+
+  for (const tile of gallery.grid.querySelectorAll("li:not([hidden]) .album__tile")) {
     const rect = tile.getBoundingClientRect();
-    return rect.bottom > 0 && rect.top < window.innerHeight;
-  });
+    if (rect.top >= window.innerHeight) break;
+    if (rect.bottom > 0) tiles.push({ tile, rect });
+  }
+
+  return tiles;
 }
 
 function panelInTimeline(fromRect, scrollShift) {
   const toRect = gallery.book.getBoundingClientRect();
+  const poured = pourTiles();
+  const tiles = poured.map(({ tile }) => tile);
   const timeline = gsap.timeline({
-    onComplete: () => gsap.set([gallery.book, ...gallery.grid.querySelectorAll(".album__tile")], { clearProps: "all" }),
+    paused: true,
+    onComplete: () => [gallery.book, ...tiles].forEach((element) => element.removeAttribute("style")),
   });
 
   timeline.from(gallery.book, {
@@ -304,27 +315,23 @@ function panelInTimeline(fromRect, scrollShift) {
   });
 
   const origin = bookOrigin();
-  const poured = pourTiles();
 
-  poured.forEach((tile, index) => {
-    const rect = tile.getBoundingClientRect();
+  if (tiles.length) {
     timeline.from(
-      tile,
+      tiles,
       {
-        x: origin.x - (rect.left + rect.width / 2),
-        y: origin.y - (rect.top + rect.height / 2),
-        rotation: gsap.utils.random(-25, 25),
+        x: (index) => origin.x - (poured[index].rect.left + poured[index].rect.width / 2),
+        y: (index) => origin.y - (poured[index].rect.top + poured[index].rect.height / 2),
+        rotation: () => gsap.utils.random(-25, 25),
         scale: 0.35,
         opacity: 0,
         duration: 0.7,
         ease: "power3.out",
+        stagger: 0.03,
       },
-      0.45 + index * 0.03,
+      0.45,
     );
-  });
-
-  const rest = [...gallery.grid.querySelectorAll(".album__tile")].filter((tile) => !poured.includes(tile)).slice(0, 60);
-  if (rest.length) timeline.from(rest, { opacity: 0, duration: 0.5 }, 0.8);
+  }
 
   return timeline;
 }
@@ -357,22 +364,19 @@ async function closeAlbum() {
 
     await gsap
       .timeline()
-      .to(flying, {
-        x: (index, tile) => {
-          const rect = tile.getBoundingClientRect();
-          return origin.x - (rect.left + rect.width / 2);
+      .to(
+        flying.map(({ tile }) => tile),
+        {
+          x: (index) => origin.x - (flying[index].rect.left + flying[index].rect.width / 2),
+          y: (index) => origin.y - (flying[index].rect.top + flying[index].rect.height / 2),
+          rotation: () => gsap.utils.random(-25, 25),
+          scale: 0.3,
+          opacity: 0,
+          duration: 0.45,
+          stagger: 0.02,
+          ease: "power2.in",
         },
-        y: (index, tile) => {
-          const rect = tile.getBoundingClientRect();
-          return origin.y - (rect.top + rect.height / 2);
-        },
-        rotation: () => gsap.utils.random(-25, 25),
-        scale: 0.3,
-        opacity: 0,
-        duration: 0.45,
-        stagger: 0.02,
-        ease: "power2.in",
-      })
+      )
       .to(gallery.book, { opacity: 0, duration: 0.25 }, ">-0.1");
   }
 
