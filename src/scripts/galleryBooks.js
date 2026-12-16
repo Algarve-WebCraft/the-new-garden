@@ -281,14 +281,10 @@ function bookOrigin() {
 }
 
 function pourTiles() {
-  return [...gallery.grid.children]
-    .slice(0, POUR_COUNT)
-    .filter((item) => !item.hidden)
-    .map((item) => item.querySelector(".album__tile"))
-    .filter((tile) => {
-      const image = tile.querySelector("img");
-      return image.complete && image.naturalWidth > 0;
-    });
+  return [...gallery.grid.querySelectorAll("li:not([hidden]) .album__tile")].filter((tile) => {
+    const rect = tile.getBoundingClientRect();
+    return rect.bottom > 0 && rect.top < window.innerHeight;
+  });
 }
 
 function panelInTimeline(fromRect, scrollShift) {
@@ -327,7 +323,7 @@ function panelInTimeline(fromRect, scrollShift) {
     );
   });
 
-  const rest = [...gallery.grid.querySelectorAll(".album__tile")].slice(POUR_COUNT, POUR_COUNT + 60);
+  const rest = [...gallery.grid.querySelectorAll(".album__tile")].filter((tile) => !poured.includes(tile)).slice(0, 60);
   if (rest.length) timeline.from(rest, { opacity: 0, duration: 0.5 }, 0.8);
 
   return timeline;
@@ -357,10 +353,7 @@ async function closeAlbum() {
 
   if (shouldAnimate) {
     const origin = bookOrigin();
-    const flying = pourTiles().filter((tile) => {
-      const rect = tile.getBoundingClientRect();
-      return rect.bottom > 0 && rect.top < window.innerHeight;
-    });
+    const flying = pourTiles();
 
     await gsap
       .timeline()

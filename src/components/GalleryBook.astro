@@ -19,7 +19,9 @@ const { slug, title, count, variant, cover, turn, thickness, priority } = Astro.
         <span class="gallery-book__label">{title}</span>
       </span>
     </span>
-    <span class="gallery-book__count">{count} photos</span>
+    <span class="gallery-book__count">
+      <span>{count} photos</span>
+    </span>
   </button>
 </li>
 
@@ -162,16 +164,32 @@ const { slug, title, count, variant, cover, turn, thickness, priority } = Astro.
     }
 
     .gallery-book__count {
+      --count-top: calc(var(--book-h) + 3.25rem);
       position: absolute;
-      top: calc(100% + var(--thickness) + 1.25rem);
+      top: var(--count-top);
       left: 0;
       right: 0;
-      font-family: var(--ff-kaushan);
-      font-size: var(--fs-24);
-      line-height: var(--lh-110);
-      text-align: center;
-      color: var(--clr-cream-20);
-      text-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+      display: flex;
+      justify-content: center;
+      filter: drop-shadow(2px 4px 3px rgb(0 0 0 / 0.4));
+      transform-origin: 50% calc(var(--book-h) / 2 - var(--count-top));
+      rotate: calc(var(--turn) * -1 - 2deg);
+
+      span {
+        padding: 0.35rem 2.4rem 0.4rem 1rem;
+        font-family: var(--ff-kaushan);
+        font-size: var(--fs-20);
+        line-height: var(--lh-110);
+        white-space: nowrap;
+        color: var(--clr-green-30);
+        background-color: #e2c493;
+        background-image:
+          linear-gradient(180deg, rgb(255 255 255 / 0.3), transparent 40%, rgb(80 50 20 / 0.2)), var(--texture-grain-h);
+        background-size:
+          100% 100%,
+          320px 160px;
+        clip-path: polygon(0 0, calc(100% - 1.8rem) 0, 100% 50%, calc(100% - 1.8rem) 100%, 0 100%);
+      }
     }
 
     &:hover,

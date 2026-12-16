@@ -123,6 +123,31 @@ const swag = "M0 1 Q50 27 100 1";
       gap: clamp(0.75rem, 2vw, 2rem);
       padding-top: 0.75rem;
       min-height: 6.5rem;
+
+      &::before,
+      &::after {
+        content: "";
+        position: fixed;
+        inset-inline: 0;
+        z-index: 3;
+        height: 12px;
+        background-color: var(--theme-page);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      &::before {
+        top: -7px;
+      }
+
+      &::after {
+        bottom: -7px;
+      }
+
+      &:has(.is-open)::before,
+      &:has(.is-open)::after {
+        background-color: var(--clr-green-30);
+      }
     }
 
     .header__logo-link {
@@ -146,13 +171,13 @@ const swag = "M0 1 Q50 27 100 1";
       overflow-y: auto;
       background-color: var(--clr-green-30);
       background-image:
-        radial-gradient(ellipse 90% 55% at 50% 0%, rgb(255 210 122 / 0.14), transparent 70%),
-        linear-gradient(180deg, var(--clr-green-40), var(--clr-green-30) 45%, var(--clr-green-20));
+        radial-gradient(ellipse 80% 45% at 50% 45%, rgb(255 210 122 / 0.12), transparent 70%),
+        radial-gradient(ellipse 120% 60% at 50% 45%, var(--clr-green-40), transparent 75%);
       visibility: hidden;
       translate: 0 -100%;
       transition:
-        translate 0.55s cubic-bezier(0.3, 1.3, 0.5, 1),
-        visibility 0s linear 0.55s;
+        translate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.5s;
 
       @media (width > 48rem) {
         position: relative;
@@ -172,7 +197,7 @@ const swag = "M0 1 Q50 27 100 1";
       &.is-open {
         visibility: visible;
         translate: 0 0;
-        transition: translate 0.55s cubic-bezier(0.3, 1.3, 0.5, 1);
+        transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       ul {
@@ -252,12 +277,15 @@ const swag = "M0 1 Q50 27 100 1";
           content: "";
           position: absolute;
           left: -4%;
-          right: -4%;
+          right: calc(-4% - 0.8em);
           bottom: -0.15em;
-          height: 0.42em;
+          height: 0.95em;
           background-color: var(--underline-color, var(--clr-amber-20));
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7.5C20 3.6 44 2.4 64 3c13 .4 24 1.6 34 3.4-1 1.6-3 2.2-6 2.1-13-.7-29-.4-45 .6-15 .9-31 1.9-44 1.5C1 10.4.6 8.6 2 7.5z'/%3E%3C/svg%3E")
-            center / 100% 100% no-repeat;
+          mask:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cdefs%3E%3Cmask id='m' maskUnits='userSpaceOnUse' x='-2' y='-6' width='16' height='12'%3E%3Crect x='-2' y='-6' width='16' height='12' fill='%23fff'/%3E%3Cpath d='M1.2 0Q6-.5 9.8 0' fill='none' stroke='%23000' stroke-width='.8' stroke-linecap='round'/%3E%3C/mask%3E%3Cpath id='l' d='M0 0C2-3.8 6.5-4.4 11 0C6.5 3.4 2 3.4 0 0z' mask='url(%23m)'/%3E%3C/defs%3E%3Cpath d='M0 18C7 17.8 12 16.4 16 13.4c3-2.2 4.6-4.4 5.6-7' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3Cuse href='%23l' transform='translate(8 17.3) rotate(-75)'/%3E%3Cuse href='%23l' transform='translate(14 14.7) rotate(35)'/%3E%3Cuse href='%23l' transform='translate(21.6 6.4) rotate(-35) scale(.8)'/%3E%3C/svg%3E")
+              right bottom / auto 100% no-repeat,
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7.5C20 3.6 44 2.4 64 3c13 .4 24 1.6 34 3.4-1 1.6-3 2.2-6 2.1-13-.7-29-.4-45 .6-15 .9-31 1.9-44 1.5C1 10.4.6 8.6 2 7.5z'/%3E%3C/svg%3E")
+              left bottom / calc(100% - 0.9em) 44% no-repeat;
           clip-path: inset(0 100% 0 0);
           transition: clip-path 0.6s ease-out;
 
@@ -607,6 +635,17 @@ const swag = "M0 1 Q50 27 100 1";
     document.querySelectorAll("main, body > footer").forEach((element) => {
       element.inert = isOpen && !desktopQuery.matches;
     });
+
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor?.dataset.light && themeColor.dataset.dark) {
+      const isDark = document.documentElement.classList.contains("dark-mode");
+      themeColor.content =
+        isOpen && !desktopQuery.matches
+          ? getComputedStyle(navBar).backgroundColor
+          : isDark
+            ? themeColor.dataset.dark
+            : themeColor.dataset.light;
+    }
   }
 
   function normalizePath(path) {

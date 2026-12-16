@@ -706,10 +706,12 @@ const swag = "M0 1 Q25 22 50 1 Q75 22 100 1";
     transform-origin: 50% 0;
     transition: box-shadow 0.3s ease;
 
-    &:hover {
-      box-shadow:
-        0 0 0 3px var(--theme-link),
-        var(--box-shadow-20);
+    @media (hover: hover) {
+      &:hover {
+        box-shadow:
+          0 0 0 3px var(--theme-link),
+          var(--box-shadow-20);
+      }
     }
 
     img {
