@@ -265,6 +265,7 @@ function tableOutTimeline(bookButton) {
   });
 
   timeline
+    .set(gallery.table, { transition: "none" }, 0)
     .set(cover, { transition: "none", z: thickness, transformOrigin: "0% 50%" }, 0)
     .to(cover, { rotationY: -160, duration: 0.7, ease: "power2.inOut" }, 0.25)
     .to(gallery.table, { opacity: 0, duration: 0.35 }, 0.75);
@@ -396,7 +397,7 @@ async function closeAlbum() {
       await new Promise((resolve) => timeline.eventCallback("onReverseComplete", resolve).reverse());
     }
     timeline.progress(0).kill();
-    gsap.set([gallery.table, gallery.book], { clearProps: "opacity" });
+    gsap.set([gallery.table, gallery.book], { clearProps: "opacity,transition" });
     gsap.set(gallery.table.querySelectorAll(".gallery-book-block"), { clearProps: "transform" });
     gsap.set(gallery.table.querySelectorAll(BOOK_FACES), { clearProps: "opacity" });
     gsap.set(gallery.table.querySelectorAll(".gallery-book__cover"), {

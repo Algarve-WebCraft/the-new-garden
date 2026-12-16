@@ -145,8 +145,9 @@ const swag = "M0 1 Q50 27 100 1";
       padding: 6rem 1.5rem 3rem;
       overflow-y: auto;
       background-color: var(--clr-green-30);
-      background-image: var(--texture-grain-v);
-      background-size: 160px 320px;
+      background-image:
+        radial-gradient(ellipse 90% 55% at 50% 0%, rgb(255 210 122 / 0.14), transparent 70%),
+        linear-gradient(180deg, var(--clr-green-40), var(--clr-green-30) 45%, var(--clr-green-20));
       visibility: hidden;
       translate: 0 -100%;
       transition:
@@ -234,7 +235,7 @@ const swag = "M0 1 Q50 27 100 1";
 
       a {
         position: relative;
-        font-size: var(--fs-48);
+        font-size: var(--fs-39);
         font-weight: var(--fw-extrabold);
         line-height: var(--lh-110);
         color: var(--clr-cream-20);

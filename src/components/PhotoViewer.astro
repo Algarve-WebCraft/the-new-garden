@@ -105,6 +105,10 @@
       @media (width > 48rem) {
         padding: 4.5rem 6.5rem;
       }
+
+      &:has(.is-zoomable) {
+        touch-action: none;
+      }
     }
 
     img {
@@ -119,13 +123,17 @@
 
       &.is-zoomable {
         cursor: zoom-in;
-        transition: scale 0.35s ease;
+        transition:
+          scale 0.35s ease,
+          translate 0.35s ease;
       }
 
       &.is-zoomed {
-        scale: 2.5;
         cursor: grab;
-        touch-action: none;
+      }
+
+      &.is-moving {
+        transition: none;
       }
     }
 

@@ -110,6 +110,7 @@ const books = albums.map((album) => {
     padding-inline: 1rem;
     overflow: clip;
     overflow-clip-margin: 2rem;
+    transition: opacity 0.4s ease;
 
     @media (width > 64rem) {
       perspective: 1400px;
@@ -183,6 +184,10 @@ const books = albums.map((album) => {
         padding: 3.5rem 2rem 6.5rem;
       }
     }
+  }
+
+  :global(html[data-astro-transition]) .gallery-table-container {
+    opacity: 0;
   }
 
   .album-container {

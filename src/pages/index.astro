@@ -169,14 +169,21 @@ const afterDark = [..."After Dark"];
     }
 
     .hero__becca {
+      --peek: 78%;
       position: absolute;
       bottom: 4%;
-      left: 8%;
+      right: 8%;
       z-index: -1;
       width: 42%;
       height: auto;
       transform-origin: 50% 100%;
       visibility: hidden;
+
+      @media (width > 48rem) {
+        --peek: -78%;
+        right: auto;
+        left: 8%;
+      }
     }
 
     .hero__after-dark {
@@ -305,12 +312,12 @@ const afterDark = [..."After Dark"];
     }
 
     14% {
-      translate: -78% 0;
+      translate: var(--peek) 0;
       rotate: 0deg;
     }
 
     24% {
-      translate: -78% 0;
+      translate: var(--peek) 0;
       rotate: -6deg;
     }
 
@@ -331,7 +338,7 @@ const afterDark = [..."After Dark"];
     }
 
     84% {
-      translate: -78% 0;
+      translate: var(--peek) 0;
     }
   }
 

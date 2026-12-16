@@ -158,6 +158,18 @@ const swag = "M0 1 Q25 22 50 1 Q75 22 100 1";
 
     const photos = JSON.parse(track.dataset.photos);
 
+    const printObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        track.querySelectorAll("img").forEach((image) => {
+          image.loading = "eager";
+        });
+        printObserver.disconnect();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    printObserver.observe(track);
+
     track.addEventListener("click", (event) => {
       const print = event.target.closest(".photo-line__print");
       if (!print) return;
@@ -566,9 +578,10 @@ const swag = "M0 1 Q25 22 50 1 Q75 22 100 1";
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: baseline;
+      position: relative;
+      z-index: 1;
       gap: 0.5rem 2rem;
       width: 100%;
-      margin-bottom: 2.5rem;
     }
 
     .photo-line__hint {
@@ -593,7 +606,8 @@ const swag = "M0 1 Q25 22 50 1 Q75 22 100 1";
       overflow-x: auto;
       scroll-snap-type: x proximity;
       scrollbar-width: thin;
-      padding-bottom: 2rem;
+      margin-top: -2rem;
+      padding-block: 4.5rem 3.5rem;
       cursor: grab;
 
       &.is-dragging {
@@ -745,7 +759,8 @@ const swag = "M0 1 Q25 22 50 1 Q75 22 100 1";
       overflow: visible;
       scroll-snap-type: none;
       touch-action: pan-y;
-      padding-bottom: 1rem;
+      margin-top: 0;
+      padding-block: 0 1rem;
     }
 
     .footer-container {

@@ -23,13 +23,83 @@
   </div>
 
   <div class="critters__ufo">
-    <svg viewBox="0 0 72 70" width="72" height="70">
-      <path class="critters__beam" d="M26 30h20l14 40H12z" fill="#ffd27a"></path>
-      <path d="M22 20a14 12 0 0 1 28 0z" fill="#5ec4cc" stroke="#17251d" stroke-width="2"></path>
-      <ellipse cx="36" cy="24" rx="33" ry="8" fill="#2c4a36" stroke="#17251d" stroke-width="2"></ellipse>
-      <circle cx="18" cy="24" r="2.2" fill="#ffd27a"></circle>
-      <circle cx="36" cy="26" r="2.2" fill="#ffd27a"></circle>
-      <circle cx="54" cy="24" r="2.2" fill="#ffd27a"></circle>
+    <svg viewBox="0 0 120 104" width="104" height="90">
+      <defs>
+        <linearGradient id="ufo-beam" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff3c4"></stop>
+          <stop offset="1" stop-color="#ffc46b" stop-opacity="0"></stop>
+        </linearGradient>
+        <linearGradient id="ufo-hull" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e8ebe2"></stop>
+          <stop offset="0.45" stop-color="#9fb3a5"></stop>
+          <stop offset="1" stop-color="#3e5a47"></stop>
+        </linearGradient>
+        <linearGradient id="ufo-rim" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#5f7a68"></stop>
+          <stop offset="0.3" stop-color="#dfe6dc"></stop>
+          <stop offset="0.65" stop-color="#9fb3a5"></stop>
+          <stop offset="1" stop-color="#4a6553"></stop>
+        </linearGradient>
+        <linearGradient id="ufo-belly" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2c4a36"></stop>
+          <stop offset="1" stop-color="#17251d"></stop>
+        </linearGradient>
+        <radialGradient id="ufo-glass" cx="0.38" cy="0.3" r="0.75">
+          <stop offset="0" stop-color="#5ec4cc" stop-opacity="0.25"></stop>
+          <stop offset="1" stop-color="#0f6f7a" stop-opacity="0.7"></stop>
+        </radialGradient>
+      </defs>
+      <path class="critters__beam" d="M50 60h20l26 44H24z" fill="url(#ufo-beam)"></path>
+      <path d="M60 17V8" stroke="#9fb3a5" stroke-width="1.6" stroke-linecap="round"></path>
+      <circle
+        class="critters__tip"
+        cx="60"
+        cy="6.5"
+        r="2.6"
+        fill="#ffd27a"
+        stroke="#ffc46b"
+        stroke-opacity="0.45"
+        stroke-width="3"
+      ></circle>
+      <path d="M22 47C30 37 44 34 60 34s30 3 38 13z" fill="url(#ufo-hull)" stroke="#17251d" stroke-width="1.5"></path>
+      <path d="M39 42a21 25 0 0 1 42 0z" fill="#0f1a14"></path>
+      <g fill="#8fd18a">
+        <ellipse cx="60" cy="29" rx="7.5" ry="8.5"></ellipse>
+        <path d="M49 42c2-6 6-8 11-8s9 2 11 8z"></path>
+      </g>
+      <g fill="#0f1a14">
+        <ellipse cx="56.6" cy="29.5" rx="2.3" ry="3.4" transform="rotate(-24 56.6 29.5)"></ellipse>
+        <ellipse cx="63.4" cy="29.5" rx="2.3" ry="3.4" transform="rotate(24 63.4 29.5)"></ellipse>
+      </g>
+      <path d="M39 42a21 25 0 0 1 42 0z" fill="url(#ufo-glass)" stroke="#17251d" stroke-width="1.5"></path>
+      <path
+        d="M45 33c2-7 7-11 13-12"
+        fill="none"
+        stroke="#fff"
+        stroke-opacity="0.75"
+        stroke-width="2.2"
+        stroke-linecap="round"
+      ></path>
+      <path d="M30 53c8 9 52 9 60 0z" fill="url(#ufo-belly)" stroke="#17251d" stroke-width="1.5"></path>
+      <ellipse
+        cx="60"
+        cy="59"
+        rx="9"
+        ry="2.6"
+        fill="#ffd27a"
+        stroke="#ffc46b"
+        stroke-opacity="0.4"
+        stroke-width="3"
+      ></ellipse>
+      <ellipse cx="60" cy="49" rx="48" ry="7.5" fill="url(#ufo-rim)" stroke="#17251d" stroke-width="1.5"></ellipse>
+      <path d="M14 48.5c14 4 78 4 92 0" fill="none" stroke="#17251d" stroke-opacity="0.35" stroke-width="1"></path>
+      <g class="critters__lights" fill="#fff3c4" stroke="#ffc46b" stroke-opacity="0.5" stroke-width="2.6">
+        <circle cx="22" cy="50.5" r="1.9"></circle>
+        <circle cx="40" cy="52.8" r="1.9"></circle>
+        <circle cx="60" cy="53.5" r="1.9"></circle>
+        <circle cx="80" cy="52.8" r="1.9"></circle>
+        <circle cx="98" cy="50.5" r="1.9"></circle>
+      </g>
     </svg>
   </div>
 </div>
@@ -112,6 +182,15 @@
         opacity: 0.35;
         animation: beamFlicker 2.4s steps(1) infinite;
       }
+
+      .critters__tip,
+      .critters__lights circle {
+        animation: ufoBlink 1.2s steps(1) infinite;
+      }
+
+      .critters__lights circle:nth-child(even) {
+        animation-delay: -0.6s;
+      }
     }
   }
 
@@ -161,6 +240,12 @@
     100% {
       translate: calc(-100vw - 6rem) -0.5rem;
       rotate: -3deg;
+    }
+  }
+
+  @keyframes ufoBlink {
+    50% {
+      opacity: 0.3;
     }
   }
 
