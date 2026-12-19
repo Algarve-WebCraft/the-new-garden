@@ -48,22 +48,23 @@ const leg = "M-4.5 0h9l1 12a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2z";
 
 <script>
   const stepSpeed = 6;
+  const offscreenSeconds = 5;
 
   document.addEventListener("astro:page-load", () => {
     const tortoise = document.querySelector(".tortoise");
     if (!tortoise) return;
 
-    const distance = Math.round(document.documentElement.clientWidth - tortoise.getBoundingClientRect().left + 10);
+    const { left, width } = tortoise.getBoundingClientRect();
+    const distance = Math.round(document.documentElement.clientWidth - left + 10);
+    const entry = Math.round(-(left + width + 10 + stepSpeed * offscreenSeconds));
     tortoise.style.setProperty("--walk-distance", `${distance}px`);
     tortoise.style.setProperty("--walk-time", `${Math.round(distance / stepSpeed)}s`);
+    tortoise.style.setProperty("--walk-entry", `${entry}px`);
+    tortoise.style.setProperty("--loop-time", `${Math.round((distance - entry) / stepSpeed)}s`);
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) tortoise.classList.add("is-walking");
 
     if (tortoise.dataset.initialized === "true") return;
     tortoise.dataset.initialized = "true";
-
-    tortoise.addEventListener("animationiteration", (event) => {
-      if (event.target === tortoise) tortoise.animate([{ opacity: 0 }, { opacity: 1 }], 1200);
-    });
 
     tortoise.addEventListener("click", () => {
       if (tortoise.classList.contains("is-hiding")) return;
@@ -130,7 +131,9 @@ const leg = "M-4.5 0h9l1 12a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2z";
     }
 
     &.is-walking {
-      animation: tortoiseWalk var(--walk-time, 150s) linear infinite;
+      animation:
+        tortoiseWalk var(--walk-time, 150s) linear,
+        tortoiseLoop var(--loop-time, 200s) linear var(--walk-time, 150s) infinite;
 
       .tortoise__leg {
         animation: tortoiseStep 1.6s linear infinite;
@@ -167,6 +170,16 @@ const leg = "M-4.5 0h9l1 12a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2z";
   }
 
   @keyframes tortoiseWalk {
+    100% {
+      translate: var(--walk-distance) 0;
+    }
+  }
+
+  @keyframes tortoiseLoop {
+    0% {
+      translate: var(--walk-entry) 0;
+    }
+
     100% {
       translate: var(--walk-distance) 0;
     }

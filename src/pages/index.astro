@@ -28,33 +28,37 @@ const afterDark = [..."After Dark"];
   bodyClass="home"
   ownFooter
 >
-  <section class="hero-container" id="skip-link" aria-labelledby="hero-heading">
+  <section class="hero-container" aria-labelledby="hero-heading">
     <HomeSlideshow />
     <HomeCritters />
 
-    <div class="hero__plaque-container">
-      <Image class="hero__becca" src={becca} alt="" width={181} height={350} format="webp" aria-hidden="true" />
-      <div class="hero__plaque">
-        <img
-          src="/assets/logos/garden-logo-large.webp"
-          width="600"
-          height="415"
-          alt="The Garden Bar and Grill, Lagos, Portugal"
-        />
-      </div>
-      <p class="hero__after-dark" aria-hidden="true">
-        {afterDark.map((letter) => (
-          <span>{letter}</span>
-        ))}
-      </p>
-    </div>
-
     <div class="wrapper wrapper--wide hero__text-container">
-      <h1 id="hero-heading" class="hero__heading">
-        <span class="hero__line">Discover the</span>
-        <span class="hero__line hero__line--secret">Secret Garden</span>
-        <span class="hero__line">of Lagos</span>
-      </h1>
+      <div class="hero__lockup-container">
+        <div class="hero__plaque-container">
+          <Image class="hero__becca" src={becca} alt="" width={181} height={350} format="webp" aria-hidden="true" />
+          <div class="hero__plaque">
+            <img
+              src="/assets/logos/garden-logo-large.webp"
+              width="600"
+              height="415"
+              alt="The Garden Bar and Grill, Lagos, Portugal"
+            />
+          </div>
+          <p class="hero__after-dark" aria-hidden="true">
+            {afterDark.map((letter) => (
+              <span>{letter}</span>
+            ))}
+          </p>
+        </div>
+
+        <h1 id="hero-heading" class="hero__heading">
+          <span class="hero__line hero__line--lead">Discover the</span>
+          <span class="hero__line hero__line--secret">
+            <span>Secret</span> <span>Garden</span>
+          </span>
+          <span class="hero__line hero__line--place">of Lagos</span>
+        </h1>
+      </div>
     </div>
 
     <Footer class="hero__links-container" />
@@ -100,38 +104,62 @@ const afterDark = [..."After Dark"];
   .hero-container {
     position: relative;
     display: grid;
-    grid-template-rows: 1fr auto;
+    grid-template-rows: 1fr auto 1.8fr auto;
     min-height: 100svh;
+    padding-top: 4.5rem;
     overflow: hidden;
     color: var(--clr-cream-20);
     isolation: isolate;
+
+    @media (width > 48rem) {
+      grid-template-rows: 1fr auto;
+      padding-top: 0;
+    }
 
     &::after {
       content: "";
       position: absolute;
       inset: 0;
       z-index: 3;
-      background: linear-gradient(transparent 32%, rgb(0 0 0 / 0.42) 58%, rgb(0 0 0 / 0.55));
+      background:
+        radial-gradient(ellipse 90% 30% at 38% 58%, rgb(0 0 0 / 0.5), transparent),
+        linear-gradient(transparent 70%, rgb(0 0 0 / 0.45));
       pointer-events: none;
 
       @media (width > 48rem) {
         background:
+          radial-gradient(ellipse 45% 35% at 28% 64%, rgb(0 0 0 / 0.3), transparent),
           linear-gradient(90deg, rgb(0 0 0 / 0.45), transparent 60%), linear-gradient(transparent 75%, rgb(0 0 0 / 0.4));
       }
     }
 
-    .hero__plaque-container {
-      position: absolute;
-      top: 5.5rem;
-      left: clamp(1rem, 3.5vw, 3rem);
-      z-index: 5;
-      width: 12rem;
+    .hero__lockup-container {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(2.5rem, 9vw, 4rem);
 
       @media (width > 48rem) {
-        top: 8rem;
-        right: calc(clamp(1rem, 3.5vw, 3rem) + 4.5rem);
-        left: auto;
-        width: clamp(16.5rem, 7.5rem + 13.5vw, 27rem);
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        column-gap: 2rem;
+      }
+    }
+
+    .hero__plaque-container {
+      position: relative;
+      z-index: 5;
+      align-self: flex-end;
+      width: clamp(12.5rem, 6rem + 22vw, 16.5rem);
+      margin-right: clamp(0.75rem, 4vw, 1.5rem);
+
+      @media (width > 48rem) {
+        grid-area: 1 / 2;
+        align-self: start;
+        justify-self: center;
+        width: min(100%, clamp(13rem, 5rem + 14vw, 20rem));
+        margin-right: 0;
+        margin-top: clamp(1rem, 14svh - 3rem, 6rem);
       }
     }
 
@@ -152,6 +180,11 @@ const afterDark = [..."After Dark"];
         6px 8px 10px -2px rgb(0 0 0 / 0.55),
         22px 34px 50px -10px rgb(0 0 0 / 0.45);
       cursor: pointer;
+      rotate: 4deg;
+
+      @media (width > 48rem) {
+        rotate: 2deg;
+      }
 
       &::after {
         content: "";
@@ -169,10 +202,10 @@ const afterDark = [..."After Dark"];
     }
 
     .hero__becca {
-      --peek: 125%;
+      --peek: -78% 0;
       position: absolute;
       bottom: 4%;
-      right: 8%;
+      left: 8%;
       z-index: -1;
       width: 42%;
       height: auto;
@@ -180,18 +213,19 @@ const afterDark = [..."After Dark"];
       visibility: hidden;
 
       @media (width > 48rem) {
-        --peek: -78%;
-        right: auto;
-        left: 8%;
+        --peek: 0 -82%;
+        bottom: 6%;
+        left: 35%;
+        width: 30%;
       }
     }
 
     .hero__after-dark {
       position: absolute;
-      right: -14%;
-      bottom: -6%;
+      top: 86%;
+      right: 4%;
       font-family: var(--ff-kaushan);
-      font-size: clamp(var(--fs-24), 0.9rem + 1.8vw, var(--fs-42));
+      font-size: clamp(var(--fs-18), 0.7rem + 1.2vw, var(--fs-32));
       line-height: var(--lh-110);
       white-space: pre;
       color: #fff6e0;
@@ -200,9 +234,14 @@ const afterDark = [..."After Dark"];
         0 0 12px rgb(255 196 107 / 0.9),
         0 0 28px rgb(255 160 70 / 0.7),
         0 0 56px rgb(255 140 50 / 0.45);
-      rotate: -9deg;
+      rotate: -14deg;
       opacity: 0;
       pointer-events: none;
+
+      @media (width > 48rem) {
+        top: 84%;
+        right: -8%;
+      }
 
       span {
         display: inline-block;
@@ -212,57 +251,97 @@ const afterDark = [..."After Dark"];
     .hero__text-container {
       position: relative;
       z-index: 4;
-      align-self: center;
+      grid-row: 2;
       width: 100%;
-      padding-top: 13rem;
 
       @media (width > 48rem) {
-        padding-top: 6rem;
+        display: grid;
+        grid-row: 1;
+        padding-block: 6rem 1rem;
       }
     }
 
     .hero__heading {
-      --sunlit: var(--clr-amber-30);
-      font-size: clamp(var(--fs-42), 1rem + 8vw, var(--fs-56));
+      width: fit-content;
+      margin-left: clamp(0rem, 30vw - 7rem, 6rem);
       font-weight: var(--fw-extrabold);
-      line-height: var(--lh-92);
-      letter-spacing: var(--ls-neg-015);
       color: var(--clr-cream-20);
-      filter: drop-shadow(0.04em 0.05em 0 rgb(15 26 20 / 0.45)) drop-shadow(0 0.1em 0.3em rgb(0 0 0 / 0.35));
 
       @media (width > 48rem) {
-        font-size: clamp(var(--fs-56), 1rem + 5.6vw, var(--fs-88));
-      }
-
-      .hero__line,
-      .hero__line--secret div {
-        background-image: linear-gradient(180deg, var(--sunlit) 12%, var(--clr-cream-20) 55%, var(--clr-sage-10) 92%);
-        background-clip: text;
-        color: transparent;
+        grid-area: 1 / 1;
+        align-self: end;
+        margin-bottom: clamp(3.5rem, 18svh, 10rem);
+        margin-left: 0;
       }
 
       .hero__line {
         display: block;
-        padding-bottom: 0.16em;
-        margin-bottom: -0.16em;
+      }
 
-        @media (width > 48rem) {
-          margin-left: calc(var(--step, 0) * 0.3em);
-        }
+      .hero__line--lead {
+        width: fit-content;
+        margin: 0 0 -0.1em 1.1em;
+        font-family: var(--ff-kaushan);
+        font-size: clamp(var(--fs-28), 1rem + 3.6vw, var(--fs-48));
+        font-weight: var(--fw-regular);
+        line-height: var(--lh-110);
+        text-shadow: 0 0 0.3em rgb(15 26 20 / 0.6);
+        rotate: -3deg;
+        transform-origin: 0 100%;
       }
 
       .hero__line--secret {
-        --step: 1;
+        padding-block: 0.12em;
+        margin-block: -0.12em;
+        font-size: clamp(var(--fs-56), 1rem + 12vw, var(--fs-88));
+        line-height: var(--lh-92);
+        letter-spacing: var(--ls-neg-015);
+        background-image: linear-gradient(180deg, #e2f3cf 15%, #c3e3a6 55%, var(--clr-leaf-20) 90%);
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0.014em 0.014em 0 var(--clr-green-40)) drop-shadow(0.014em 0.014em 0 var(--clr-green-30))
+          drop-shadow(0.014em 0.014em 0 var(--clr-green-30)) drop-shadow(0.014em 0.014em 0 var(--clr-green-20))
+          drop-shadow(0.05em 0.08em 0.12em rgb(0 0 0 / 0.5));
+
+        @media (width > 48rem) {
+          font-size: clamp(var(--fs-72), 1rem + 6.4vw, var(--fs-120));
+        }
+
+        span {
+          display: block;
+
+          @media (width > 64rem) {
+            display: inline;
+          }
+        }
       }
 
-      .hero__line:last-child {
-        --step: 2;
+      .hero__line--place {
+        margin: 0.25em -0.3em 0 0;
+        font-size: clamp(var(--fs-18), 0.8rem + 1.2vw, var(--fs-24));
+        font-weight: var(--fw-semibold);
+        line-height: var(--lh-110);
+        letter-spacing: 0.3em;
+        text-align: right;
+        text-transform: uppercase;
+        filter: drop-shadow(0.04em 0.04em 0 var(--clr-green-30)) drop-shadow(0 0.05em 0.1em rgb(0 0 0 / 0.5));
+
+        @media (width > 48rem) {
+          margin-right: -0.22em;
+          font-size: clamp(var(--fs-24), 0.4rem + 1.9vw, var(--fs-36));
+          letter-spacing: 0.22em;
+        }
       }
     }
 
     .hero__links-container {
       position: relative;
       z-index: 4;
+      grid-row: 4;
+
+      @media (width > 48rem) {
+        grid-row: 2;
+      }
     }
   }
 
@@ -272,10 +351,6 @@ const afterDark = [..."After Dark"];
   }
 
   :global(html.dark-mode) .hero-container {
-    .hero__heading {
-      --sunlit: var(--clr-amber-20);
-    }
-
     .hero__plaque::after {
       opacity: 1;
     }
@@ -312,12 +387,12 @@ const afterDark = [..."After Dark"];
     }
 
     14% {
-      translate: var(--peek) 0;
+      translate: var(--peek);
       rotate: 0deg;
     }
 
     24% {
-      translate: var(--peek) 0;
+      translate: var(--peek);
       rotate: -6deg;
     }
 
@@ -338,7 +413,7 @@ const afterDark = [..."After Dark"];
     }
 
     84% {
-      translate: var(--peek) 0;
+      translate: var(--peek);
     }
   }
 

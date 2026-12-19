@@ -5,6 +5,7 @@ html.dark-mode {
   --theme-text: var(--clr-cream-10);
   --theme-heading: var(--clr-cream-20);
   --theme-link: var(--clr-teal-20);
+  --theme-vine: var(--clr-leaf-20);
   --theme-btn: var(--clr-amber-20);
   --theme-btn-text: var(--clr-green-20);
   --theme-btn-edge: rgb(255 255 255 / 0.5);

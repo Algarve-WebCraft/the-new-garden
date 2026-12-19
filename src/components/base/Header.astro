@@ -12,10 +12,6 @@ const swag = "M0 1 Q50 27 100 1";
 ---
 
 <header id="header" class="header">
-  <a href="#skip-link" class="skip-to-content">
-    Skip to main content
-  </a>
-
   <div class="wrapper wrapper--wide header__inner-container">
     <a href="/" class="header__logo-link" aria-label="The Garden Bar and Grill, home">
       <img src="/assets/logos/garden-logo-small.webp" width="300" height="208" alt="" />
@@ -102,6 +98,7 @@ const swag = "M0 1 Q50 27 100 1";
   .header {
     --header-ink: var(--theme-heading);
     --header-wire: var(--theme-wire);
+    --header-vine: var(--theme-vine);
     --bulb-line: var(--header-wire);
     position: relative;
     z-index: 1000;
@@ -201,7 +198,7 @@ const swag = "M0 1 Q50 27 100 1";
       &.is-open {
         visibility: visible;
         translate: 0 0;
-        transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: translate 0.75s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       ul {
@@ -282,17 +279,19 @@ const swag = "M0 1 Q50 27 100 1";
           position: absolute;
           left: -4%;
           right: -4%;
-          bottom: -0.3em;
-          height: 0.55em;
-          background-color: var(--underline-color, #a9d18e);
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14'%3E%3Cpath d='M0 7C4 5.5 8 5.5 12 7S20 8.5 24 7' fill='none' stroke='%23000' stroke-width='1.1'/%3E%3Cpath d='M0 0C1.1-2.1 3.6-2.5 6 0 3.6 1.9 1.1 1.9 0 0z' transform='translate(6 6.1) rotate(-45)'/%3E%3Cpath d='M0 0C1.1-2.1 3.6-2.5 6 0 3.6 1.9 1.1 1.9 0 0z' transform='translate(18 7.9) rotate(45)'/%3E%3C/svg%3E")
-            left bottom / auto 100% round no-repeat;
+          --vine-height: 0.55em;
+          bottom: -0.45em;
+          height: var(--vine-height);
+          background-color: var(--clr-leaf-20);
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14' preserveAspectRatio='none'%3E%3Cpath d='M0 7C4 5.5 8 5.5 12 7S20 8.5 24 7' fill='none' stroke='%23000' stroke-width='1.1'/%3E%3Cpath d='M0 0C1.1-2.1 3.6-2.5 6 0 3.6 1.9 1.1 1.9 0 0z' transform='translate(6 6.1) rotate(-45)'/%3E%3Cpath d='M0 0C1.1-2.1 3.6-2.5 6 0 3.6 1.9 1.1 1.9 0 0z' transform='translate(18 7.9) rotate(45)'/%3E%3C/svg%3E")
+            left bottom / calc(var(--vine-height) * 24 / 14) 100% round no-repeat;
           clip-path: inset(0 100% 0 0);
           transition: clip-path 0.6s ease-out;
 
           @media (width > 48rem) {
-            --underline-color: var(--theme-link);
-            height: 0.7em;
+            --vine-height: 0.7em;
+            bottom: -0.7em;
+            background-color: var(--header-vine);
           }
         }
 
@@ -445,6 +444,7 @@ const swag = "M0 1 Q50 27 100 1";
   :global(body.home) .header {
     --header-ink: var(--clr-cream-20);
     --header-wire: rgb(246 239 224 / 0.85);
+    --header-vine: var(--clr-leaf-20);
     position: absolute;
     inset: 0 0 auto;
 
@@ -519,7 +519,6 @@ const swag = "M0 1 Q50 27 100 1";
       if (!link || event.defaultPrevented || event.button !== 0) return;
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if ((link.target && link.target !== "_self") || link.hasAttribute("download")) return;
-      if (link.classList.contains("skip-to-content")) return;
 
       const url = new URL(link.href);
       const isSamePage =
@@ -599,7 +598,10 @@ const swag = "M0 1 Q50 27 100 1";
       }
     };
 
-    if (reduced || !document.startViewTransition) {
+    // Safari (every iPhone browser) flattens the gallery's 3D books in view-transition snapshots.
+    const flattensBooks = "GestureEvent" in window && document.querySelector(".gallery-table-container");
+
+    if (reduced || !document.startViewTransition || flattensBooks) {
       applyTheme();
       return;
     }

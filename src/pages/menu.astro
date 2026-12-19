@@ -70,7 +70,7 @@ const boards = [
   pageTitle="Menu | The Garden Bar and Grill"
   pageDescription="Browse our menu and explore a selection of our fresh dishes served in our relaxed outdoor setting."
 >
-  <section class="menu-intro-container" id="skip-link" aria-labelledby="menu-heading">
+  <section class="menu-intro-container" aria-labelledby="menu-heading">
     <div class="wrapper menu-intro__grid-container">
       <div class="menu-intro__text-container">
         <div class="menu-intro__heading-container">
@@ -183,6 +183,11 @@ const boards = [
       align-items: flex-end;
       gap: 1rem;
 
+      h1 {
+        position: relative;
+        z-index: 1;
+      }
+
       .tortoise {
         margin-bottom: 0.6rem;
       }
@@ -236,6 +241,7 @@ const boards = [
         aspect-ratio: 4 / 5;
         object-fit: cover;
         border-radius: 16rem 16rem 0 0;
+        background-color: #b29e8e;
 
         @media (width > 48rem) {
           aspect-ratio: 3 / 5;

@@ -121,6 +121,7 @@
     --fs-24: 1.5rem;
     --fs-28: 1.75rem;
     --fs-32: 2rem;
+    --fs-36: 2.25rem;
     --fs-39: 2.4375rem;
     --fs-42: 2.625rem;
     --fs-48: 3rem;
@@ -154,6 +155,8 @@
     --clr-cream-20: #f6efe0;
     --clr-teal-10: #0f6f7a;
     --clr-teal-20: #5ec4cc;
+    --clr-leaf-10: #3d6b3a;
+    --clr-leaf-20: #a9d18e;
     --clr-amber-10: #ffc46b;
     --clr-amber-20: #ffd27a;
     --clr-amber-30: #fff3c4;
@@ -173,6 +176,7 @@
     --theme-text: var(--clr-green-20);
     --theme-heading: var(--clr-green-30);
     --theme-link: var(--clr-teal-10);
+    --theme-vine: var(--clr-leaf-10);
     --theme-btn: var(--clr-green-30);
     --theme-btn-text: var(--clr-cream-20);
     --theme-btn-edge: rgb(255 255 255 / 0.22);
@@ -393,33 +397,6 @@
     border: 0;
     clip: rect(0 0 0 0);
     clip-path: inset(50%);
-  }
-
-  .skip-to-content {
-    position: absolute;
-    color: var(--clr-cream-20);
-    background-color: var(--clr-green-30);
-    padding: 0.5em 1em;
-    border-radius: 0.4rem;
-    font-size: 1.5rem;
-    font-weight: var(--fw-semibold);
-    left: 1rem;
-    top: 7rem;
-    transition: transform 1s ease-out;
-    /* prettier-ignore */
-    transition-timing-function: linear( 0, 0.544 5.5%, 0.947 11.5%, 1.213 18.1%, 1.298 21.7%, 1.352 25.5%, 1.372 28.2%, 1.379 31.1%, 1.374 34.2%, 1.357 37.6%, 1.307 43.7%, 1.121 61.8%, 1.074 67.8%, 1.04 73.7%, 1.007 84.7%, 1
-    );
-
-    &:not(:focus) {
-      clip: rect(0 0 0 0);
-      clip-path: inset(50%);
-      height: 1px;
-      overflow: hidden;
-      position: absolute;
-      white-space: nowrap;
-      width: 1px;
-      transform: translateY(-5rem);
-    }
   }
 }
 

@@ -185,6 +185,97 @@ const fireflies = [
   duration: `${9 + (index % 4) * 2.5}s`,
 }));
 
+const sunfleckClusters = [
+  {
+    screen: "desktop",
+    left: 14,
+    top: 16,
+    flecks: [
+      [0, 0, 3],
+      [3.4, 1.4, 1.6],
+      [1.2, 3.6, 2.2],
+      [4.6, 4.2, 1.2],
+    ],
+  },
+  {
+    screen: "desktop",
+    left: 30,
+    top: 34,
+    flecks: [
+      [0, 0, 2.4],
+      [2.8, 1.8, 1.4],
+      [0.6, 3.2, 1.8],
+    ],
+  },
+  {
+    screen: "desktop",
+    left: 84,
+    top: 12,
+    flecks: [
+      [0, 0, 2.6],
+      [3, 1.8, 1.4],
+      [1, 3.6, 2],
+      [4.2, 4.4, 1.2],
+    ],
+  },
+  {
+    screen: "desktop",
+    left: 88,
+    top: 76,
+    flecks: [
+      [0, 0, 2.8],
+      [3.2, -1.4, 1.5],
+      [1.4, 3, 1.8],
+    ],
+  },
+  {
+    screen: "phone",
+    left: 60,
+    top: 8,
+    flecks: [
+      [0, 0, 2.2],
+      [2.6, 1.6, 1.3],
+      [0.8, 3, 1.6],
+      [3.6, 3.8, 1.1],
+    ],
+  },
+  {
+    screen: "phone",
+    left: 6,
+    top: 82,
+    flecks: [
+      [0, 0, 2],
+      [2.4, 1.4, 1.2],
+      [0.6, 2.8, 1.5],
+    ],
+  },
+].map((cluster, clusterIndex) => ({
+  ...cluster,
+  flecks: cluster.flecks.map(([x, y, size], index) => ({
+    left: `${x}rem`,
+    top: `${y}rem`,
+    width: `${size}rem`,
+    delay: `${-((clusterIndex * 1.9 + index * 1.3) % 6)}s`,
+    duration: `${3.5 + (index % 3) * 1.5}s`,
+  })),
+}));
+
+const motes = [
+  [8, 14],
+  [20, 30],
+  [30, 6],
+  [14, 48],
+  [40, 16],
+  [26, 60],
+  [5, 34],
+  [48, 4],
+].map(([left, top], index) => ({
+  left: `${left}%`,
+  top: `${top}%`,
+  delay: `${-((index * 3.1) % 14)}s`,
+  duration: `${14 + (index % 3) * 4}s`,
+}));
+
 const crossfade = {
   old: { name: "pageLeave", duration: "0.5s", easing: "ease-in-out", fillMode: "both" },
   new: { name: "pageEnter", duration: "0.5s", easing: "ease-in-out", fillMode: "both" },
@@ -210,6 +301,7 @@ const pageTransition = { forwards: crossfade, backwards: crossfade };
 
     <div class="light-layer" aria-hidden="true">
       <span class="light-layer__wash"></span>
+      <span class="light-layer__sunbeams"></span>
       <span class="light-layer__pools"></span>
       <svg class="light-layer__plants" width="0" height="0">
         <defs>
@@ -282,7 +374,7 @@ const pageTransition = { forwards: crossfade, backwards: crossfade };
           ))}
         </span>
       ))}
-      <svg class="light-layer__gecko" viewBox="-10 0 80 40">
+      <svg class="light-layer__gecko" viewBox="-10 0 80 40" data-push="skid">
         <ellipse cx="40" cy="20" rx="16" ry="6" />
         <ellipse cx="60" cy="20" rx="8" ry="5.5" />
         <path d="M50 15 L56 6 L60 4 M50 25 L56 34 L60 36 M32 15 L26 6 L22 4 M32 25 L26 34 L22 36" />
@@ -292,7 +384,7 @@ const pageTransition = { forwards: crossfade, backwards: crossfade };
         <circle cx="22" cy="36" r="2" />
         <path class="light-layer__gecko-tail" d="M26 17 Q8 16 2 26 Q-2 33 -8 31 Q0 30 4 24 Q10 22 26 23 Z" />
       </svg>
-      <span class="light-layer__moth">
+      <span class="light-layer__moth" data-push="flutter">
         <svg viewBox="-22 -16 44 32">
           <path class="light-layer__moth-antennae" d="M-1 -8 Q-4 -14 -8 -15 M1 -8 Q4 -14 8 -15" />
           <g class="light-layer__moth-wing">
@@ -310,6 +402,27 @@ const pageTransition = { forwards: crossfade, backwards: crossfade };
         {fireflies.map((firefly) => (
           <span
             style={`left: ${firefly.left}; top: ${firefly.top}; animation-delay: ${firefly.delay}; animation-duration: ${firefly.duration}`}
+          />
+        ))}
+      </span>
+      <span class="light-layer__sunflecks">
+        {sunfleckClusters.map((cluster) => (
+          <span
+            class={`light-layer__fleck-cluster light-layer__fleck-cluster--${cluster.screen}`}
+            style={`left: ${cluster.left}%; top: ${cluster.top}%`}
+          >
+            {cluster.flecks.map((fleck) => (
+              <span
+                style={`left: ${fleck.left}; top: ${fleck.top}; width: ${fleck.width}; animation-delay: ${fleck.delay}; animation-duration: ${fleck.duration}`}
+              />
+            ))}
+          </span>
+        ))}
+      </span>
+      <span class="light-layer__motes">
+        {motes.map((mote) => (
+          <span
+            style={`left: ${mote.left}; top: ${mote.top}; animation-delay: ${mote.delay}; animation-duration: ${mote.duration}`}
           />
         ))}
       </span>
@@ -347,6 +460,104 @@ const pageTransition = { forwards: crossfade, backwards: crossfade };
         100% 100%,
         100% 100%,
         240px 240px;
+    }
+
+    .light-layer__sunbeams {
+      inset: -10% -10% 10% -10%;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          60deg,
+          transparent 16%,
+          rgb(255 222 140 / 0.38) 20%,
+          rgb(255 222 140 / 0.38) 25%,
+          rgb(44 74 54 / 0.035) 27%,
+          rgb(44 74 54 / 0.035) 31%,
+          rgb(255 222 140 / 0.3) 33%,
+          rgb(255 222 140 / 0.3) 37%,
+          rgb(44 74 54 / 0.035) 39%,
+          rgb(44 74 54 / 0.035) 44%,
+          rgb(255 222 140 / 0.26) 47%,
+          rgb(255 222 140 / 0.26) 53%,
+          transparent 57%
+        );
+        mask-image: radial-gradient(ellipse 95% 90% at 0% 0%, #000 20%, transparent 85%);
+        filter: blur(10px);
+        animation: sunbeamBreathe 11s ease-in-out infinite alternate;
+      }
+    }
+
+    .light-layer__sunflecks {
+      inset: 0;
+
+      .light-layer__fleck-cluster {
+        position: absolute;
+        width: 6rem;
+        height: 5rem;
+
+        &::before {
+          content: "";
+          position: absolute;
+          inset: -2.5rem;
+          background: radial-gradient(closest-side, rgb(44 74 54 / 0.07), transparent);
+        }
+
+        span {
+          position: absolute;
+          aspect-ratio: 1.6;
+          border-radius: 50%;
+          background: radial-gradient(
+            closest-side,
+            rgb(255 238 175 / 0.95),
+            rgb(255 238 175 / 0.5) 45%,
+            transparent 70%
+          );
+          filter: blur(1.5px);
+          rotate: -18deg;
+          animation: sunfleckShimmer ease-in-out infinite alternate;
+        }
+      }
+
+      .light-layer__fleck-cluster--desktop {
+        @media (width <= 48rem) {
+          display: none;
+        }
+      }
+
+      .light-layer__fleck-cluster--phone {
+        @media (width > 48rem) {
+          display: none;
+        }
+      }
+    }
+
+    .light-layer__motes {
+      inset: 0;
+
+      @media (prefers-reduced-motion: reduce) {
+        display: none;
+      }
+
+      span {
+        position: absolute;
+        width: 4.5px;
+        height: 4.5px;
+        border-radius: 50%;
+        background-color: #dca12b;
+        box-shadow:
+          0 0 0 1px rgb(255 248 220 / 0.9),
+          0 0 6px 2px rgb(255 236 170 / 0.6);
+        animation: moteDrift linear infinite;
+
+        @media (width <= 48rem) {
+          &:nth-child(n + 5) {
+            display: none;
+          }
+        }
+      }
     }
 
     .light-layer__pools {
@@ -550,6 +761,9 @@ const pageTransition = { forwards: crossfade, backwards: crossfade };
 
   :global(html.dark-mode) .light-layer {
     .light-layer__wash,
+    .light-layer__sunbeams,
+    .light-layer__sunflecks,
+    .light-layer__motes,
     .light-layer__gecko {
       opacity: 0;
     }
@@ -676,6 +890,48 @@ const pageTransition = { forwards: crossfade, backwards: crossfade };
     to {
       translate: 2% 1.5%;
       rotate: 0.5deg;
+    }
+  }
+
+  @keyframes sunbeamBreathe {
+    from {
+      opacity: 0.6;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes sunfleckShimmer {
+    from {
+      opacity: 0.35;
+      scale: 0.9;
+    }
+
+    to {
+      opacity: 1;
+      scale: 1.06;
+    }
+  }
+
+  @keyframes moteDrift {
+    0% {
+      translate: 0 0;
+      opacity: 0;
+    }
+
+    15% {
+      opacity: 0.35;
+    }
+
+    80% {
+      opacity: 0.2;
+    }
+
+    100% {
+      translate: 5rem 10rem;
+      opacity: 0;
     }
   }
 
